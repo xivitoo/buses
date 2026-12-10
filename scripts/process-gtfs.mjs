@@ -2,12 +2,13 @@
 /**
  * Procesador GTFS para Buses by XivIoT (Schedule Sharding + Ramer-Douglas-Peucker)
  * Fuente oficial: https://nap.transportes.gob.es/ConjuntoDato/Detail/932
+ * API v2 oficial: /api/v2/conjunto-dato/932 y /api/v2/fichero/{ficheroId}/descarga
  *
  * Uso en GitHub Actions (con secret NAP_API_KEY):
- *   NAP_API_KEY="..." node scripts/process-gtfs.mjs
+ *   NAP_API_KEY="..." bun run scripts/process-gtfs.mjs
  *
  * Uso local con archivo ZIP descargado manualmente:
- *   node scripts/process-gtfs.mjs --local ./gtfs-buses.zip
+ *   bun run scripts/process-gtfs.mjs --local ./gtfs-buses.zip
  */
 
 import AdmZip from 'adm-zip';
@@ -15,7 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const NAP_API_BASE = 'https://nap.transportes.gob.es/api/Fichero';
+const NAP_BASE = 'https://nap.transportes.gob.es';
 const DATASET_URL = 'https://nap.transportes.gob.es/ConjuntoDato/Detail/932';
 const TARGET_DATASET_ID = '932';
 
@@ -62,20 +63,35 @@ function parseCsvLine(line) {
   return cells;
 }
 
-function parseCsv(content) {
-  const clean = content.replace(/^\uFEFF/, '');
-  const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length === 0) return [];
-  const headers = parseCsvLine(lines[0]);
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const values = parseCsvLine(lines[i]);
+function forEachCsvRow(content, onRow) {
+  let start = content.charCodeAt(0) === 0xfeff ? 1 : 0;
+  let headers = null;
+  const len = content.length;
+
+  while (start < len) {
+    let end = content.indexOf('\n', start);
+    if (end === -1) end = len;
+    let line = content.slice(start, end);
+    if (line.endsWith('\r')) line = line.slice(0, -1);
+    start = end + 1;
+
+    if (!line.trim()) continue;
+    const values = parseCsvLine(line);
+    if (!headers) {
+      headers = values;
+      continue;
+    }
     const row = {};
     for (let j = 0; j < headers.length; j++) {
       row[headers[j]] = values[j] ?? '';
     }
-    rows.push(row);
+    onRow(row);
   }
+}
+
+function parseCsv(content) {
+  const rows = [];
+  forEachCsvRow(content, (row) => rows.push(row));
   return rows;
 }
 
@@ -131,7 +147,12 @@ function classifyServiceType(shortName, longName, desc = '') {
   if (haystack.includes('supra') || haystack.includes('eurobus') || haystack.includes('premium')) {
     return 'Supra';
   }
-  if (haystack.includes('nocturn') || haystack.includes('buho') || haystack.includes('búho') || haystack.includes('night')) {
+  if (
+    haystack.includes('nocturn') ||
+    haystack.includes('buho') ||
+    haystack.includes('búho') ||
+    haystack.includes('night')
+  ) {
     return 'Nocturno';
   }
   if (haystack.includes('direct') || haystack.includes('expres') || haystack.includes('exprés')) {
@@ -144,72 +165,169 @@ function sanitizeRouteFileId(routeId) {
   return routeId.replace(/[^a-zA-Z0-9_-]/g, '_');
 }
 
+function pickGtfsFileFromDataset(dataset) {
+  const ficheros = Array.isArray(dataset?.ficheros) ? dataset.ficheros : [];
+  if (ficheros.length === 0) return null;
+
+  const gtfsValid = ficheros.filter(
+    (f) =>
+      String(f.nombreTipoFichero || f.tipoFichero || '').toLowerCase().includes('gtfs') &&
+      f.esValido !== false,
+  );
+  const pool = gtfsValid.length > 0 ? gtfsValid : ficheros;
+  pool.sort((a, b) =>
+    String(b.fechaActualizacion || '').localeCompare(String(a.fechaActualizacion || '')),
+  );
+  return pool[0] || null;
+}
+
+async function downloadFromEnlace(downloadUrl, apiKey) {
+  let resp = await fetch(downloadUrl);
+  if (!resp.ok && (resp.status === 401 || resp.status === 403)) {
+    resp = await fetch(downloadUrl, {headers: {ApiKey: apiKey}});
+  }
+  if (!resp.ok) {
+    throw new Error(`Error descargando GTFS ZIP desde enlace (${resp.status})`);
+  }
+  return Buffer.from(await resp.arrayBuffer());
+}
+
 async function fetchNapGtfsZip(apiKey) {
-  const headers = {
+  const jsonHeaders = {
     ApiKey: apiKey,
     Accept: 'application/json',
   };
-  const listResp = await fetch(`${NAP_API_BASE}/GetList`, {headers});
-  if (!listResp.ok) {
-    throw new Error(`NAP GetList respondió con HTTP ${listResp.status}`);
+
+  let fichero = null;
+
+  // 1. Consulta directa oficial API v2: /api/v2/conjunto-dato/{conjuntoDatoId}
+  const v2Url = `${NAP_BASE}/api/v2/conjunto-dato/${TARGET_DATASET_ID}`;
+  const v2Resp = await fetch(v2Url, {headers: jsonHeaders});
+
+  if (v2Resp.ok) {
+    const v2Json = await v2Resp.json();
+    const dataset = v2Json?.data ?? v2Json;
+    fichero = pickGtfsFileFromDataset(dataset);
   }
-  const payload = await listResp.json();
-  const entries = Array.isArray(payload)
-    ? payload
-    : Array.isArray(payload?.ficheros)
-      ? payload.ficheros
+
+  // 2. Respaldo API v1 /api/Fichero/GetList si v2 no devolvió ficheros
+  if (!fichero) {
+    const listResp = await fetch(`${NAP_BASE}/api/Fichero/GetList`, {headers: jsonHeaders});
+    if (!listResp.ok) {
+      throw new Error(
+        `NAP API respondió con HTTP ${v2Resp.status} (v2) y HTTP ${listResp.status} (v1 GetList)`,
+      );
+    }
+    const payload = await listResp.json();
+    const entries = Array.isArray(payload)
+      ? payload
       : Array.isArray(payload?.data)
         ? payload.data
-        : [];
+        : Array.isArray(payload?.ficheros)
+          ? payload.ficheros
+          : [];
 
-  const candidate =
-    entries.find((item) => {
-      const idStr = String(item.conjuntoDatoId ?? item.idConjuntoDato ?? item.datasetId ?? '');
+    const dataset = entries.find((item) => {
+      const idStr = String(
+        item.id ?? item.conjuntoDatoId ?? item.idConjuntoDato ?? item.datasetId ?? '',
+      );
       return idStr === TARGET_DATASET_ID;
-    }) ||
-    entries.find((item) => {
-      const str = JSON.stringify(item).toLowerCase();
-      return str.includes('932') || (str.includes('gtfs') && str.includes('bus'));
     });
 
-  if (!candidate) {
-    throw new Error('No se encontró el fichero GTFS (ConjuntoDato 932) en NAP GetList.');
+    if (dataset) {
+      fichero = pickGtfsFileFromDataset(dataset) || dataset;
+    }
   }
 
-  const ficheroId = candidate.ficheroId ?? candidate.id ?? candidate.idFichero;
-  const updatedAt = candidate.fechaActualizacion ?? candidate.updatedAt ?? candidate.fecha ?? '';
+  if (!fichero) {
+    throw new Error(
+      `No se encontró ningún fichero GTFS asociado al ConjuntoDato ${TARGET_DATASET_ID} en NAP.`,
+    );
+  }
 
-  const dlResp = await fetch(`${NAP_API_BASE}/downloadLink/${ficheroId}`, {
-    headers: {ApiKey: apiKey},
+  const ficheroId = fichero.id ?? fichero.ficheroId ?? fichero.idFichero;
+  const updatedAt = fichero.fechaActualizacion ?? fichero.updatedAt ?? fichero.fecha ?? '';
+
+  if (!ficheroId) {
+    throw new Error('El conjunto de datos no devolvió un ficheroId válido.');
+  }
+
+  // 3. Descarga oficial API v2: /api/v2/fichero/{ficheroId}/descarga
+  const v2DlResp = await fetch(`${NAP_BASE}/api/v2/fichero/${ficheroId}/descarga`, {
+    headers: jsonHeaders,
   });
-  if (!dlResp.ok) {
-    throw new Error(`NAP downloadLink/${ficheroId} respondió con HTTP ${dlResp.status}`);
+
+  if (v2DlResp.ok) {
+    const ct = v2DlResp.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      const linkJson = await v2DlResp.json();
+      const dlUrl =
+        linkJson?.data?.enlaceDescarga ||
+        linkJson?.enlaceDescarga ||
+        linkJson?.url ||
+        linkJson?.downloadUrl;
+      if (dlUrl) {
+        const zipBuffer = await downloadFromEnlace(dlUrl, apiKey);
+        return {zipBuffer, ficheroId: String(ficheroId), updatedAt: String(updatedAt)};
+      }
+    } else {
+      const zipBuffer = Buffer.from(await v2DlResp.arrayBuffer());
+      return {zipBuffer, ficheroId: String(ficheroId), updatedAt: String(updatedAt)};
+    }
   }
 
-  const contentType = dlResp.headers.get('content-type') || '';
-  let zipBuffer;
-  if (contentType.includes('application/json') || contentType.includes('text/plain')) {
-    const linkData = await dlResp.json().catch(async () => ({url: await dlResp.text()}));
-    const downloadUrl = typeof linkData === 'string' ? linkData : linkData.url || linkData.downloadUrl || linkData.link;
-    if (!downloadUrl) {
-      throw new Error('La respuesta de downloadLink no incluyó URL de descarga.');
+  // 4. Respaldo API v1: /api/Fichero/download/{ficheroId} o downloadLink/{ficheroId}
+  const v1LinkResp = await fetch(`${NAP_BASE}/api/Fichero/downloadLink/${ficheroId}`, {
+    headers: jsonHeaders,
+  });
+  if (v1LinkResp.ok) {
+    const ct = v1LinkResp.headers.get('content-type') || '';
+    if (ct.includes('application/json') || ct.includes('text/plain')) {
+      const linkData = await v1LinkResp.json().catch(async () => ({url: await v1LinkResp.text()}));
+      const dlUrl =
+        typeof linkData === 'string'
+          ? linkData
+          : linkData?.data?.enlaceDescarga ||
+            linkData?.enlaceDescarga ||
+            linkData?.url ||
+            linkData?.downloadUrl ||
+            linkData?.link;
+      if (dlUrl) {
+        const zipBuffer = await downloadFromEnlace(dlUrl, apiKey);
+        return {zipBuffer, ficheroId: String(ficheroId), updatedAt: String(updatedAt)};
+      }
+    } else {
+      const zipBuffer = Buffer.from(await v1LinkResp.arrayBuffer());
+      return {zipBuffer, ficheroId: String(ficheroId), updatedAt: String(updatedAt)};
     }
-    const fileResp = await fetch(downloadUrl, {headers: {ApiKey: apiKey}});
-    if (!fileResp.ok) {
-      throw new Error(`Error descargando GTFS ZIP (${fileResp.status})`);
-    }
-    zipBuffer = Buffer.from(await fileResp.arrayBuffer());
-  } else {
-    zipBuffer = Buffer.from(await dlResp.arrayBuffer());
   }
 
+  const directResp = await fetch(`${NAP_BASE}/api/Fichero/download/${ficheroId}`, {
+    headers: {ApiKey: apiKey, Accept: 'application/octet-stream'},
+  });
+  if (!directResp.ok) {
+    throw new Error(
+      `Error descargando ficheroId ${ficheroId} (v2: HTTP ${v2DlResp.status}, v1: HTTP ${directResp.status})`,
+    );
+  }
+  const zipBuffer = Buffer.from(await directResp.arrayBuffer());
   return {zipBuffer, ficheroId: String(ficheroId), updatedAt: String(updatedAt)};
 }
 
 function readZipCsv(zip, filename) {
-  const entry = zip.getEntry(filename);
+  const entry =
+    zip.getEntry(filename) ||
+    zip.getEntries().find((e) => e.entryName.toLowerCase().endsWith(`/${filename}`));
   if (!entry) return [];
   return parseCsv(entry.getData().toString('utf8'));
+}
+
+function readZipCsvStream(zip, filename, onRow) {
+  const entry =
+    zip.getEntry(filename) ||
+    zip.getEntries().find((e) => e.entryName.toLowerCase().endsWith(`/${filename}`));
+  if (!entry) return;
+  forEachCsvRow(entry.getData().toString('utf8'), onRow);
 }
 
 async function main() {
@@ -251,10 +369,8 @@ async function main() {
   const stopsRows = readZipCsv(zip, 'stops.txt');
   const routesRows = readZipCsv(zip, 'routes.txt');
   const tripsRows = readZipCsv(zip, 'trips.txt');
-  const stopTimesRows = readZipCsv(zip, 'stop_times.txt');
   const calendarRows = readZipCsv(zip, 'calendar.txt');
   const calendarDateRows = readZipCsv(zip, 'calendar_dates.txt');
-  const shapesRows = readZipCsv(zip, 'shapes.txt');
   const fareAttrRows = readZipCsv(zip, 'fare_attributes.txt');
   const fareRuleRows = readZipCsv(zip, 'fare_rules.txt');
 
@@ -275,25 +391,24 @@ async function main() {
     }
   }
 
-  // Indexar shapes
+  // Indexar shapes en streaming para reducir memoria
   const shapesRaw = new Map();
-  for (const sh of shapesRows) {
+  readZipCsvStream(zip, 'shapes.txt', (sh) => {
     const lat = Number.parseFloat(sh.shape_pt_lat);
     const lng = Number.parseFloat(sh.shape_pt_lon);
     const seq = Number.parseInt(sh.shape_pt_sequence, 10) || 0;
-    if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
     if (!shapesRaw.has(sh.shape_id)) shapesRaw.set(sh.shape_id, []);
     shapesRaw.get(sh.shape_id).push({seq, lat, lng});
-  }
+  });
+
   const shapesSimplified = new Map();
   for (const [shapeId, pts] of shapesRaw.entries()) {
     pts.sort((a, b) => a.seq - b.seq);
-    const coords = pts.map((p) => [
-      Number(p.lat.toFixed(5)),
-      Number(p.lng.toFixed(5)),
-    ]);
+    const coords = pts.map((p) => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5))]);
     shapesSimplified.set(shapeId, rdpSimplify(coords, 0.0012));
   }
+  shapesRaw.clear();
 
   // Indexar calendarios
   const calendarsByService = new Map();
@@ -345,9 +460,9 @@ async function main() {
     });
   }
 
-  // Agrupar stop_times por trip_id
+  // Agrupar stop_times por trip_id en streaming
   const stopTimesByTrip = new Map();
-  for (const st of stopTimesRows) {
+  readZipCsvStream(zip, 'stop_times.txt', (st) => {
     const seq = Number.parseInt(st.stop_sequence, 10) || 0;
     if (!stopTimesByTrip.has(st.trip_id)) stopTimesByTrip.set(st.trip_id, []);
     stopTimesByTrip.get(st.trip_id).push({
@@ -357,7 +472,8 @@ async function main() {
       dep: st.departure_time || st.arrival_time,
       distKm: st.shape_dist_traveled ? Number(Number(st.shape_dist_traveled).toFixed(1)) : undefined,
     });
-  }
+  });
+
   for (const list of stopTimesByTrip.values()) {
     list.sort((a, b) => a.seq - b.seq);
   }
@@ -370,6 +486,7 @@ async function main() {
   }
 
   const version = `gtfs-${new Date().toISOString().slice(0, 10)}-${sha256.slice(0, 8)}`;
+  await fs.rm(SCHEDULES_DIR, {recursive: true, force: true});
   await fs.mkdir(SCHEDULES_DIR, {recursive: true});
 
   const routeSummaries = [];
