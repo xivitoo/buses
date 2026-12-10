@@ -79,14 +79,14 @@ export async function loadBusesIndex(): Promise<{
 
   try {
     const response = await fetch(resolveDataUrl('data/buses-index.json'), {
-      cache: 'no-cache',
+      cache: 'no-store',
     });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
     const fresh = (await response.json()) as BusesIndex;
     if (!cached || cached.version !== fresh.version || cached.generatedAt !== fresh.generatedAt) {
-      await idbSet(INDEX_KEY, fresh);
+      void idbSet(INDEX_KEY, fresh);
     }
     return {index: fresh, fromCache: false};
   } catch (err) {

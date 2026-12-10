@@ -6,7 +6,7 @@ import {
   X,
 } from 'lucide-react';
 import {useMemo, useState} from 'react';
-import {QUICK_FAVORITE_TAGS, SERVICE_COLORS} from '../lib/constants';
+import {BUS_LOCATOR_URL, QUICK_FAVORITE_TAGS, SERVICE_COLORS} from '../lib/constants';
 import {
   buildDeepLinkUrl,
   calculateTheoreticalPosition,
@@ -44,7 +44,6 @@ interface RouteDetailViewProps {
     route: RouteSummary,
     dir: 0 | 1,
   ) => void;
-  onOpenLocateBus: () => void;
 }
 
 export function RouteDetailView({
@@ -62,7 +61,6 @@ export function RouteDetailView({
   onClearSegment,
   onSelectTripForLivePosition,
   onSaveFavorite,
-  onOpenLocateBus,
 }: RouteDetailViewProps) {
   const [showFavForm, setShowFavForm] = useState(false);
   const [favLabel, setFavLabel] = useState('Casa');
@@ -279,14 +277,15 @@ export function RouteDetailView({
             })}
           </div>
           {tripLiveState?.statusKind !== 'finished' && (
-            <button
-              type="button"
-              onClick={onOpenLocateBus}
-              className="w-full min-h-[40px] rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+            <a
+              href={BUS_LOCATOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[40px] rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center gap-1.5 transition"
             >
               <BusFront className="h-3.5 w-3.5" strokeWidth={2} />
               <span>Abrir localizador oficial en tiempo real</span>
-            </button>
+            </a>
           )}
         </div>
       )}

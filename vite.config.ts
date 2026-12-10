@@ -70,12 +70,27 @@ export default defineConfig(({mode}) => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,png,svg,woff,woff2}'],
-          globIgnores: ['**/data/schedules/**'],
-          additionalManifestEntries: [
-            {url: 'data/buses-index.json', revision: '1.0.0'},
-          ],
+          globIgnores: ['**/data/**'],
           runtimeCaching: [
+            {
+              urlPattern: /\/data\/buses-index\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'buses-index-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 4,
+                  maxAgeSeconds: 60 * 60 * 24 * 14,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /\/data\/schedules\/.*\.json$/i,
               handler: 'StaleWhileRevalidate',
@@ -84,20 +99,6 @@ export default defineConfig(({mode}) => {
                 expiration: {
                   maxEntries: 150,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /\/data\/buses-index\.json$/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'buses-index-cache',
-                expiration: {
-                  maxEntries: 4,
-                  maxAgeSeconds: 60 * 60 * 24 * 14,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],

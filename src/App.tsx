@@ -6,7 +6,6 @@ import {FloatingTopBar} from './components/FloatingTopBar';
 import {IOSInstallModal} from './components/IOSInstallModal';
 import {KofiBanner} from './components/KofiBanner';
 import {LinesPanel} from './components/LinesPanel';
-import {LocateBusModal} from './components/LocateBusModal';
 import {MobileShell} from './components/MobileShell';
 import {QuickSearchModal} from './components/QuickSearchModal';
 import {RouteDetailView} from './components/RouteDetailView';
@@ -80,7 +79,6 @@ export default function App() {
   const [isLocating, setIsLocating] = useState(false);
 
   const [isQuickModalOpen, setIsQuickModalOpen] = useState(false);
-  const [isLocateBusOpen, setIsLocateBusOpen] = useState(false);
   const [isIOSInstallOpen, setIsIOSInstallOpen] = useState(false);
 
   const [nowDate, setNowDate] = useState(() => new Date());
@@ -480,7 +478,6 @@ export default function App() {
           }}
           onSelectTripForLivePosition={(tripId) => setActiveExpeditionId(tripId)}
           onSaveFavorite={handleSaveFavorite}
-          onOpenLocateBus={() => setIsLocateBusOpen(true)}
         />
       );
     }
@@ -517,7 +514,6 @@ export default function App() {
             const r = routesMap.get(routeId);
             if (r) handleSelectRoute(r, dir);
           }}
-          onOpenLocateBus={() => setIsLocateBusOpen(true)}
           onSaveCorridorFavorite={(orig, dest, route, dir) => {
             const oCity = orig.city || orig.name;
             const dCity = dest.city || dest.name;
@@ -586,7 +582,6 @@ export default function App() {
             }
           }}
           onOpenQuickSearch={() => setIsQuickModalOpen(true)}
-          onOpenLocateBus={() => setIsLocateBusOpen(true)}
           onGeolocate={handleGeolocate}
           isLocating={isLocating}
           isDark={isDark}
@@ -667,11 +662,6 @@ export default function App() {
           setActiveTab('search');
           if (window.innerWidth < 1024) setSheetSnap('mid');
         }}
-      />
-
-      <LocateBusModal
-        isOpen={isLocateBusOpen}
-        onClose={() => setIsLocateBusOpen(false)}
       />
 
       <IOSInstallModal

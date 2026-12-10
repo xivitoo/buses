@@ -3,7 +3,7 @@ import type {ServiceType} from '../types/gtfs';
 export const SUITE_URL = 'https://xiviot.com/';
 export const APP_CANONICAL_URL = 'https://xiviot.com/buses';
 export const KOFI_URL = 'https://ko-fi.com/U1D02BMLEE';
-export const BUS_LOCATOR_URL = 'https://nap.transportes.gob.es/ConjuntoDato/Detail/932';
+export const BUS_LOCATOR_URL = 'https://www.alsa.es/a-bordo/localiza-tu-bus';
 export const NAP_DATASET_URL = 'https://nap.transportes.gob.es/ConjuntoDato/Detail/932';
 
 export const BRAND_LOGO_PATH =
@@ -12,7 +12,6 @@ export const BRAND_LOGO_PATH =
 export const STORAGE_KEYS = {
   THEME: 'xiviot-buses-theme',
   FAVORITES: 'xiviot-buses-favorites',
-  LOCATOR_CODE: 'xiviot-buses-locator-code',
   KOFI_NEXT_SHOW_AT: 'xiviot-buses-kofi-next-at',
 } as const;
 

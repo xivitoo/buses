@@ -10,6 +10,8 @@ interface LinesPanelProps {
   onSelectRoute: (route: RouteSummary) => void;
 }
 
+const PAGE_SIZE = 80;
+
 export function LinesPanel({
   routes,
   serviceFilter,
@@ -17,6 +19,7 @@ export function LinesPanel({
   onSelectRoute,
 }: LinesPanelProps) {
   const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,19 +35,32 @@ export function LinesPanel({
     });
   }, [routes, serviceFilter, query]);
 
+  const visibleRoutes = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount],
+  );
+  const remainingCount = Math.max(0, filtered.length - visibleRoutes.length);
+
   return (
     <div className="flex flex-col">
-      <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141414]">
+      <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141414] space-y-2">
         <div className="flex items-center min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 focus-within:border-neutral-900 dark:focus-within:border-neutral-200 transition-colors">
           <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400 mr-2" strokeWidth={2} />
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
             placeholder="Filtrar líneas por código o ciudad..."
             aria-label="Filtrar líneas"
             className="w-full min-w-0 bg-transparent text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none"
           />
+        </div>
+        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-num px-0.5">
+          <span>{filtered.length} líneas disponibles</span>
+          <span>{serviceFilter}</span>
         </div>
       </div>
 
@@ -54,48 +70,62 @@ export function LinesPanel({
             No hay líneas que coincidan con el filtro actual.
           </div>
         ) : (
-          filtered.map((route) => {
-            const colorCfg = SERVICE_COLORS[route.serviceType];
-            const dotColor = isDark ? colorCfg.darkHex : colorCfg.hex;
-            return (
-              <button
-                key={route.id}
-                type="button"
-                onClick={() => onSelectRoute(route)}
-                className="w-full min-h-[64px] px-4 py-3 text-left flex items-center justify-between gap-3 bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
-              >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{backgroundColor: dotColor}}
-                      aria-hidden="true"
-                    />
-                    <span className="font-semibold text-neutral-950 dark:text-white truncate">
-                      {route.shortName}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{route.serviceType}</span>
+          <>
+            {visibleRoutes.map((route) => {
+              const colorCfg = SERVICE_COLORS[route.serviceType];
+              const dotColor = isDark ? colorCfg.darkHex : colorCfg.hex;
+              return (
+                <button
+                  key={route.id}
+                  type="button"
+                  onClick={() => onSelectRoute(route)}
+                  className="w-full min-h-[64px] px-4 py-3 text-left flex items-center justify-between gap-3 bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{backgroundColor: dotColor}}
+                        aria-hidden="true"
+                      />
+                      <span className="font-semibold text-neutral-950 dark:text-white truncate">
+                        {route.shortName}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{route.serviceType}</span>
+                    </div>
+                    <div className="text-sm font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                      {route.longName}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
+                      <span>{route.stops0.length} paradas</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{route.distanceKm} km</span>
+                      {route.minPriceEur !== undefined && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>desde {route.minPriceEur.toFixed(2).replace('.', ',')} €</span>
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div className="text-sm font-medium text-neutral-800 dark:text-neutral-200 truncate">
-                    {route.longName}
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
-                    <span>{route.stops0.length} paradas</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{route.distanceKm} km</span>
-                    {route.minPriceEur !== undefined && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>desde {route.minPriceEur.toFixed(2).replace('.', ',')} €</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={2} />
-              </button>
-            );
-          })
+                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={2} />
+                </button>
+              );
+            })}
+
+            {remainingCount > 0 && (
+              <div className="p-4 bg-neutral-50/70 dark:bg-[#141414]">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="w-full min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-xs font-semibold text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer font-mono-num"
+                >
+                  Mostrar más líneas ({remainingCount} restantes)
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

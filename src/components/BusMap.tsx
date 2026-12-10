@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import {LocateFixed, Minus, Plus} from 'lucide-react';
-import {useEffect, useMemo, useRef} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {SERVICE_COLORS} from '../lib/constants';
 import type {
   ExpeditionResult,
@@ -49,10 +49,15 @@ export function BusMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const canvasRendererRef = useRef<L.Canvas | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const stopsLayerRef = useRef<L.LayerGroup | null>(null);
   const busLayerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
+  const onSelectStopRef = useRef(onSelectStop);
+  onSelectStopRef.current = onSelectStop;
+
+  const [viewportTick, setViewportTick] = useState(0);
 
   const routeMap = useMemo(() => new Map(routes.map((r) => [r.id, r])), [routes]);
   const stopMap = useMemo(() => new Map(stops.map((s) => [s.id, s])), [stops]);
@@ -86,10 +91,15 @@ export function BusMap({
     map.attributionControl.setPrefix(false);
     L.control.scale({imperial: false, metric: true, position: 'bottomright'}).addTo(map);
 
+    canvasRendererRef.current = L.canvas({padding: 0.5});
     routeLayerRef.current = L.layerGroup().addTo(map);
     stopsLayerRef.current = L.layerGroup().addTo(map);
     busLayerRef.current = L.layerGroup().addTo(map);
     userLayerRef.current = L.layerGroup().addTo(map);
+
+    const handleMoveEnd = () => setViewportTick((t) => t + 1);
+    map.on('moveend', handleMoveEnd);
+    map.on('zoomend', handleMoveEnd);
 
     mapRef.current = map;
     onResetViewRef.current = () => {
@@ -97,8 +107,11 @@ export function BusMap({
     };
 
     return () => {
+      map.off('moveend', handleMoveEnd);
+      map.off('zoomend', handleMoveEnd);
       map.remove();
       mapRef.current = null;
+      canvasRendererRef.current = null;
     };
   }, [onResetViewRef]);
 
@@ -220,6 +233,7 @@ export function BusMap({
           isSegSelected || isExpEndpoint ? lineColor : isDark ? '#fafafa' : '#0a0a0a';
 
         const marker = L.circleMarker([stop.lat, stop.lng], {
+          renderer: canvasRendererRef.current ?? undefined,
           radius,
           color: stroke,
           weight: isSegSelected || isExpEndpoint ? 3 : 2,
@@ -231,17 +245,52 @@ export function BusMap({
           direction: 'top',
           offset: [0, -8],
         });
-        marker.on('click', () => onSelectStop(stop));
+        marker.on('click', () => onSelectStopRef.current(stop));
         marker.addTo(stopsLayer);
       });
     } else {
-      // Vista por defecto: solo paradas filtradas (sin dibujar todas las rutas)
-      const filteredStops = stops.filter((stop) => {
-        if (serviceFilter === 'Todos') return true;
-        return stop.routes.some((rid) => routeMap.get(rid)?.serviceType === serviceFilter);
-      });
+      // Vista por defecto: recorte por viewport y muestreo espacial en Canvas para soportar decenas de miles de paradas
+      const bounds = map.getBounds().pad(0.2);
+      const zoom = map.getZoom();
 
-      for (const stop of filteredStops) {
+      const inViewStops: Stop[] = [];
+      for (const stop of stops) {
+        if (serviceFilter !== 'Todos') {
+          const matchesService = stop.routes.some(
+            (rid) => routeMap.get(rid)?.serviceType === serviceFilter,
+          );
+          if (!matchesService) continue;
+        }
+        if (!bounds.contains([stop.lat, stop.lng]) && highlightedStop?.id !== stop.id) {
+          continue;
+        }
+        inViewStops.push(stop);
+      }
+
+      let visibleStops = inViewStops;
+      const maxMarkers = zoom >= 11 ? 1200 : zoom >= 9 ? 650 : 400;
+
+      if (inViewStops.length > maxMarkers) {
+        // Muestreo en rejilla priorizando nodos con más líneas y conservando siempre la parada enfocada
+        const cellDeg = zoom >= 11 ? 0.008 : zoom >= 9 ? 0.04 : 0.16;
+        const grid = new Map<string, Stop>();
+        for (const stop of inViewStops) {
+          const key = `${Math.floor(stop.lat / cellDeg)}:${Math.floor(stop.lng / cellDeg)}`;
+          const prev = grid.get(key);
+          if (!prev || stop.routes.length > prev.routes.length) {
+            grid.set(key, stop);
+          }
+        }
+        visibleStops = Array.from(grid.values())
+          .sort((a, b) => b.routes.length - a.routes.length)
+          .slice(0, maxMarkers);
+
+        if (highlightedStop && !visibleStops.some((s) => s.id === highlightedStop.id)) {
+          visibleStops.push(highlightedStop);
+        }
+      }
+
+      for (const stop of visibleStops) {
         const primaryRoute = routeMap.get(stop.routes[0]);
         const serviceColor = primaryRoute
           ? isDark
@@ -253,6 +302,7 @@ export function BusMap({
 
         const isFocused = highlightedStop?.id === stop.id;
         const marker = L.circleMarker([stop.lat, stop.lng], {
+          renderer: canvasRendererRef.current ?? undefined,
           radius: isFocused ? 8 : 5.5,
           color: isDark ? '#0f0f0f' : '#ffffff',
           weight: 2,
@@ -263,7 +313,7 @@ export function BusMap({
           direction: 'top',
           offset: [0, -6],
         });
-        marker.on('click', () => onSelectStop(stop));
+        marker.on('click', () => onSelectStopRef.current(stop));
         marker.addTo(stopsLayer);
       }
     }
@@ -279,7 +329,7 @@ export function BusMap({
     isDark,
     routeMap,
     stopMap,
-    onSelectStop,
+    viewportTick,
   ]);
 
   // Centrar mapa cuando se selecciona una parada concreta sin ruta aislada

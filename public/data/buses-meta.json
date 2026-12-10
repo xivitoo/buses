@@ -1,9 +1,9 @@
 {
-  "version": "gtfs-2026-12-10-96fb8c30",
-  "ficheroId": "1133",
-  "upstreamUpdatedAt": "2026-12-03T11:32:39.534467Z",
-  "sha256": "96fb8c30bf766a644e153119166d145337d8094ebdef03fcb5a7fca57b86523a",
-  "generatedAt": "2026-12-10T10:59:44.892Z",
-  "routesCount": 1763,
-  "stopsCount": 11320
+  "version": "sample-2026.12.1",
+  "ficheroId": "sample-932",
+  "upstreamUpdatedAt": "2026-12-10T06:00:00.000Z",
+  "sha256": "sample-initial-seed",
+  "generatedAt": "2026-12-10T06:00:00.000Z",
+  "routesCount": 10,
+  "stopsCount": 33
 }

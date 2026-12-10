@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import {useMemo, useState} from 'react';
-import {SERVICE_COLORS} from '../lib/constants';
+import {BUS_LOCATOR_URL, SERVICE_COLORS} from '../lib/constants';
 import {
   buildDeepLinkUrl,
   buildWhatsAppShareUrl,
@@ -40,7 +40,6 @@ interface SearchPanelProps {
   onChangeDate: (dateStr: string) => void;
   onSelectExpedition: (exp: ExpeditionResult) => void;
   onOpenRouteDetail: (routeId: string, dir: 0 | 1) => void;
-  onOpenLocateBus: () => void;
   onSaveCorridorFavorite: (
     origin: Stop,
     dest: Stop,
@@ -49,15 +48,9 @@ interface SearchPanelProps {
   ) => void;
 }
 
-const POPULAR_PAIRS: {originId: string; destId: string; label: string}[] = [
-  {originId: 'MAD-AVAM', destId: 'BCN-NORD', label: 'Madrid → Barcelona'},
-  {originId: 'MAD-MON', destId: 'OVD-EST', label: 'Madrid → Oviedo'},
-  {originId: 'MAD-ELIP', destId: 'TOL-EST', label: 'Madrid → Toledo'},
-  {originId: 'SEV-ARM', destId: 'MAL-ZAM', label: 'Sevilla → Málaga'},
-];
-
 export function SearchPanel({
   stops,
+  routes,
   originId,
   destinationId,
   dateInput,
@@ -72,10 +65,31 @@ export function SearchPanel({
   onChangeDate,
   onSelectExpedition,
   onOpenRouteDetail,
-  onOpenLocateBus,
   onSaveCorridorFavorite,
 }: SearchPanelProps) {
   const stopMap = useMemo(() => new Map(stops.map((s) => [s.id, s])), [stops]);
+
+  const popularPairs = useMemo(() => {
+    const seenLabels = new Set<string>();
+    const pairs: {originId: string; destId: string; label: string; shortName: string}[] = [];
+    const sortedRoutes = [...routes].sort((a, b) => b.tripCount - a.tripCount);
+
+    for (const r of sortedRoutes) {
+      if (r.stops0.length < 2) continue;
+      const oId = r.stops0[0];
+      const dId = r.stops0[r.stops0.length - 1];
+      if (!oId || !dId || oId === dId) continue;
+      const oStop = stopMap.get(oId);
+      const dStop = stopMap.get(dId);
+      if (!oStop || !dStop) continue;
+      const label = `${oStop.name} → ${dStop.name}`;
+      if (seenLabels.has(label)) continue;
+      seenLabels.add(label);
+      pairs.push({originId: oId, destId: dId, label, shortName: r.shortName});
+      if (pairs.length >= 5) break;
+    }
+    return pairs;
+  }, [routes, stopMap]);
 
   const [originQuery, setOriginQuery] = useState('');
   const [destQuery, setDestQuery] = useState('');
@@ -307,20 +321,22 @@ export function SearchPanel({
             </p>
           </div>
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] overflow-hidden">
-            {POPULAR_PAIRS.map((pair) => (
+            {popularPairs.map((pair) => (
               <button
-                key={pair.label}
+                key={`${pair.originId}-${pair.destId}`}
                 type="button"
                 onClick={() => {
                   onChangeOrigin(pair.originId);
                   onChangeDestination(pair.destId);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-neutral-50 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-3.5 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
               >
-                <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
                   {pair.label}
                 </span>
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">Consultar</span>
+                <span className="text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
+                  Consultar
+                </span>
               </button>
             ))}
           </div>
@@ -468,14 +484,15 @@ export function SearchPanel({
                   </button>
 
                   {exp.statusKind !== 'finished' && (
-                    <button
-                      type="button"
-                      onClick={onOpenLocateBus}
-                      className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center gap-1 transition cursor-pointer"
+                    <a
+                      href={BUS_LOCATOR_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center gap-1 transition"
                     >
                       <BusFront className="h-3.5 w-3.5" strokeWidth={2} />
                       <span>Localizar</span>
-                    </button>
+                    </a>
                   )}
 
                   <a

@@ -7,14 +7,13 @@ import {
   Sun,
   WifiOff,
 } from 'lucide-react';
-import {SERVICE_COLORS, SERVICE_FILTERS} from '../lib/constants';
+import {BUS_LOCATOR_URL, SERVICE_COLORS, SERVICE_FILTERS} from '../lib/constants';
 import type {ServiceFilter} from '../types/gtfs';
 
 interface FloatingTopBarProps {
   serviceFilter: ServiceFilter;
   onChangeServiceFilter: (filter: ServiceFilter) => void;
   onOpenQuickSearch: () => void;
-  onOpenLocateBus: () => void;
   onGeolocate: () => void;
   isLocating: boolean;
   isDark: boolean;
@@ -28,7 +27,6 @@ export function FloatingTopBar({
   serviceFilter,
   onChangeServiceFilter,
   onOpenQuickSearch,
-  onOpenLocateBus,
   onGeolocate,
   isLocating,
   isDark,
@@ -51,15 +49,16 @@ export function FloatingTopBar({
             <span className="truncate">Buscar parada, ciudad o línea de bus...</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenLocateBus}
-            className="min-h-[44px] shrink-0 inline-flex items-center gap-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 px-3.5 text-xs sm:text-sm font-semibold shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 active:scale-[0.98] transition whitespace-nowrap cursor-pointer"
+          <a
+            href={BUS_LOCATOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] shrink-0 inline-flex items-center gap-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 px-3.5 text-xs sm:text-sm font-semibold shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 active:scale-[0.98] transition whitespace-nowrap"
           >
             <BusFront className="h-4 w-4 shrink-0" strokeWidth={2} />
             <span className="hidden sm:inline">Localizar mi bus</span>
             <span className="sm:hidden">Localizar</span>
-          </button>
+          </a>
 
           <button
             type="button"
