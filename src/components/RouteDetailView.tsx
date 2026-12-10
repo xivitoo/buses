@@ -90,8 +90,8 @@ export function RouteDetailView({
 
   const tripLiveState = useMemo(() => {
     if (!activeTrip) return null;
-    return calculateTheoreticalPosition(activeTrip, route, stopsMap, nowSec, true, false);
-  }, [activeTrip, route, stopsMap, nowSec]);
+    return calculateTheoreticalPosition(activeTrip, route, stopsMap, nowSec, true, false, schedule);
+  }, [activeTrip, route, stopsMap, nowSec, schedule]);
 
   const segmentMetrics = useMemo(() => {
     if (!segmentStopAId || !segmentStopBId) return null;

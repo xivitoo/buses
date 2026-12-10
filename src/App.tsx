@@ -210,6 +210,7 @@ export default function App() {
             nowSec,
             true,
             false,
+            sched,
           );
           const first = trip.stops[0];
           const last = trip.stops[trip.stops.length - 1];
@@ -614,6 +615,7 @@ export default function App() {
           routes={routes}
           serviceFilter={serviceFilter}
           selectedRoute={selectedRoute}
+          selectedSchedule={selectedRoute ? schedulesMap.get(selectedRoute.id) || null : null}
           selectedDirection={selectedDirection}
           activeExpedition={activeExpedition}
           segmentStopAId={segmentStopAId}

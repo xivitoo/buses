@@ -356,7 +356,7 @@ async function main() {
     try {
       const prevMetaRaw = await fs.readFile(META_PATH, 'utf8');
       const prevMeta = JSON.parse(prevMetaRaw);
-      if (prevMeta.sha256 === sha256) {
+      if (prevMeta.schemaVersion === 2 && prevMeta.sha256 === sha256) {
         console.log(`GTFS sin cambios (SHA-256 ${sha256.slice(0, 12)}). Omitiendo regeneración.`);
         return;
       }
@@ -580,8 +580,6 @@ async function main() {
       destinationName: lastStopName,
       stops0: bestStops0,
       stops1: bestStops1.length > 0 ? bestStops1 : [...bestStops0].reverse(),
-      shape0,
-      shape1,
       distanceKm: Math.round(distanceKm),
       ...(priceEur !== undefined ? {minPriceEur: priceEur} : {}),
       tripCount: scheduleTrips.length,
@@ -590,6 +588,8 @@ async function main() {
     const schedulePayload = {
       routeId: cleanId,
       version,
+      shape0,
+      shape1,
       calendars: usedServices,
       trips: scheduleTrips,
     };
@@ -620,11 +620,13 @@ async function main() {
     routes: routeSummaries,
   };
 
-  await fs.writeFile(INDEX_PATH, JSON.stringify(indexPayload), 'utf8');
+  const indexJson = JSON.stringify(indexPayload);
+  await fs.writeFile(INDEX_PATH, indexJson, 'utf8');
   await fs.writeFile(
     META_PATH,
     JSON.stringify(
       {
+        schemaVersion: 2,
         version,
         ficheroId,
         upstreamUpdatedAt,
@@ -632,6 +634,7 @@ async function main() {
         generatedAt: indexPayload.generatedAt,
         routesCount: routeSummaries.length,
         stopsCount: stopsOutput.length,
+        indexSizeBytes: Buffer.byteLength(indexJson, 'utf8'),
       },
       null,
       2,
@@ -639,8 +642,9 @@ async function main() {
     'utf8',
   );
 
+  const indexMb = (Buffer.byteLength(indexJson, 'utf8') / (1024 * 1024)).toFixed(2);
   console.log(
-    `GTFS procesado: ${routeSummaries.length} líneas, ${stopsOutput.length} paradas (${version}).`,
+    `GTFS procesado: ${routeSummaries.length} líneas, ${stopsOutput.length} paradas, índice ${indexMb} MB (${version}).`,
   );
 }
 

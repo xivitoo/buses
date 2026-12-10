@@ -24,8 +24,8 @@ export interface RouteSummary {
   destinationName: string;
   stops0: string[];
   stops1: string[];
-  shape0: [number, number][];
-  shape1: [number, number][];
+  shape0?: [number, number][];
+  shape1?: [number, number][];
   distanceKm: number;
   minPriceEur?: number;
   tripCount: number;
@@ -67,6 +67,8 @@ export interface RouteTrip {
 export interface RouteSchedule {
   routeId: string;
   version: string;
+  shape0?: [number, number][];
+  shape1?: [number, number][];
   calendars: Record<string, ServiceCalendar>;
   trips: RouteTrip[];
 }

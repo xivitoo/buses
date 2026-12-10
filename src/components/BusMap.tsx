@@ -4,6 +4,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {SERVICE_COLORS} from '../lib/constants';
 import type {
   ExpeditionResult,
+  RouteSchedule,
   RouteSummary,
   ServiceFilter,
   SheetSnap,
@@ -15,6 +16,7 @@ interface BusMapProps {
   routes: RouteSummary[];
   serviceFilter: ServiceFilter;
   selectedRoute: RouteSummary | null;
+  selectedSchedule: RouteSchedule | null;
   selectedDirection: 0 | 1;
   activeExpedition: ExpeditionResult | null;
   segmentStopAId: string | null;
@@ -35,6 +37,7 @@ export function BusMap({
   routes,
   serviceFilter,
   selectedRoute,
+  selectedSchedule,
   selectedDirection,
   activeExpedition,
   segmentStopAId,
@@ -161,8 +164,18 @@ export function BusMap({
       const colorCfg = SERVICE_COLORS[selectedRoute.serviceType];
       const lineColor = isDark ? colorCfg.darkHex : colorCfg.hex;
       const haloColor = isDark ? '#0f0f0f' : '#ffffff';
-      const shape = selectedDirection === 0 ? selectedRoute.shape0 : selectedRoute.shape1;
       const stopIds = selectedDirection === 0 ? selectedRoute.stops0 : selectedRoute.stops1;
+      const rawShape =
+        selectedDirection === 0
+          ? (selectedSchedule?.shape0 ?? selectedRoute.shape0)
+          : (selectedSchedule?.shape1 ?? selectedRoute.shape1);
+      const shape: [number, number][] =
+        rawShape && rawShape.length >= 2
+          ? rawShape
+          : stopIds
+              .map((sid) => stopMap.get(sid))
+              .filter((s): s is Stop => Boolean(s))
+              .map((s) => [s.lat, s.lng]);
 
       if (shape.length >= 2) {
         if (selectedDirection === 1) {
@@ -319,6 +332,7 @@ export function BusMap({
     }
   }, [
     selectedRoute,
+    selectedSchedule,
     selectedDirection,
     activeExpedition,
     segmentStopAId,
@@ -418,7 +432,18 @@ export function BusMap({
     const map = mapRef.current;
     if (!map) return;
     if (selectedRoute) {
-      const shape = selectedDirection === 0 ? selectedRoute.shape0 : selectedRoute.shape1;
+      const rawShape =
+        selectedDirection === 0
+          ? (selectedSchedule?.shape0 ?? selectedRoute.shape0)
+          : (selectedSchedule?.shape1 ?? selectedRoute.shape1);
+      const stopIds = selectedDirection === 0 ? selectedRoute.stops0 : selectedRoute.stops1;
+      const shape: [number, number][] =
+        rawShape && rawShape.length >= 2
+          ? rawShape
+          : stopIds
+              .map((sid) => stopMap.get(sid))
+              .filter((s): s is Stop => Boolean(s))
+              .map((s) => [s.lat, s.lng]);
       if (shape.length >= 2) {
         const pad = getMapPadding();
         map.fitBounds(L.latLngBounds(shape), {

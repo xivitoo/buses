@@ -154,6 +154,7 @@ export function calculateTheoreticalPosition(
   nowSeconds: number,
   isSelectedDateToday: boolean,
   isSelectedDateFuture: boolean,
+  schedule?: RouteSchedule | null,
 ): {
   statusKind: 'upcoming' | 'en_route' | 'finished';
   statusLabel: string;
@@ -225,7 +226,10 @@ export function calculateTheoreticalPosition(
   const nearEntry = segT >= 0.5 ? stopBEntry : stopAEntry;
   const nearStop = stopsMap.get(nearEntry.stopId);
 
-  const shape = trip.dir === 0 ? route.shape0 : route.shape1;
+  const shape =
+    trip.dir === 0
+      ? (schedule?.shape0 ?? route.shape0 ?? [])
+      : (schedule?.shape1 ?? route.shape1 ?? []);
   let coords: [number, number] | null = null;
 
   if (shape.length >= 2 && stopA && stopB) {
@@ -329,6 +333,7 @@ export function buildExpeditionsForPair(
         nowSeconds,
         isToday,
         isFuture,
+        schedule,
       );
 
       // Si el autobús todavía no ha salido de la parada de origen seleccionada (pero ya salió de cabecera), ajustar etiqueta
