@@ -112,15 +112,26 @@ export function BusMap({
     }
 
     const styleName = isDark ? 'dark_all' : 'light_all';
-    const apiKey = import.meta.env.VITE_CARTODB_API_KEY;
-    const keyQuery = apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : '';
-    const tileUrl = `https://{s}.basemaps.cartocdn.com/${styleName}/{z}/{x}/{y}{r}.png${keyQuery}`;
+    const rawKey = (import.meta.env.VITE_CARTODB_API_KEY || '').trim();
 
-    tileLayerRef.current = L.tileLayer(tileUrl, {
-      subdomains: 'abcd',
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-    }).addTo(map);
+    if (rawKey) {
+      const tileUrl = `https://{s}.basemaps.cartocdn.com/rastertiles/${styleName}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(rawKey)}`;
+      tileLayerRef.current = L.tileLayer(tileUrl, {
+        subdomains: 'abcd',
+        maxZoom: 19,
+        className: 'tile-carto-grayscale',
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+      }).addTo(map);
+    } else {
+      tileLayerRef.current = L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          maxZoom: 19,
+          className: isDark ? 'tile-osm-dark' : 'tile-carto-grayscale',
+          attribution: '&copy; OpenStreetMap contributors',
+        },
+      ).addTo(map);
+    }
   }, [isDark]);
 
   // Dibujar ruta aislada + paradas filtradas o de la línea seleccionada

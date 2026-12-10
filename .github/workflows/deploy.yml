@@ -36,7 +36,7 @@ jobs:
       - name: Compilar PWA para https://xiviot.com/buses
         env:
           VITE_BASE_PATH: /buses/
-          VITE_CARTODB_API_KEY: ${{ secrets.VITE_CARTODB_API_KEY }}
+          VITE_CARTODB_API_KEY: ${{ secrets.VITE_CARTODB_API_KEY || secrets.CARTODB_API_KEY || secrets.CARTO_API_KEY }}
         run: bun run build
 
       - name: Subir artefacto de GitHub Pages

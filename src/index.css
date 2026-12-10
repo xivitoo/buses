@@ -81,6 +81,10 @@
   filter: grayscale(100%) contrast(1.03);
 }
 
+.tile-osm-dark {
+  filter: grayscale(100%) invert(100%) brightness(0.92) contrast(1.05);
+}
+
 .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.85) !important;
   color: #737373 !important;
