@@ -1,0 +1,77 @@
+name: Actualizar GTFS Buses y desplegar PWA
+
+on:
+  schedule:
+    # Ejecución automática 1 vez por semana (lunes a las 04:00 UTC)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias con bun.lock
+        run: bun install --frozen-lockfile
+
+      - name: Descargar y procesar GTFS desde NAP (sin guardar ZIP crudo)
+        env:
+          NAP_API_KEY: ${{ secrets.NAP_API_KEY }}
+        run: bun run scripts/process-gtfs.mjs
+
+      - name: Confirmar cambios solo en JSON procesados
+        id: git-check
+        run: |
+          git status --porcelain public/data/
+          if [[ -n "$(git status --porcelain public/data/)" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/buses-index.json public/data/buses-meta.json public/data/schedules/*.json
+            git commit -m "chore(gtfs): actualización semanal automática desde NAP 932"
+            git push
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Compilar PWA para https://xiviot.com/buses
+        env:
+          VITE_BASE_PATH: /buses/
+          VITE_CARTODB_API_KEY: ${{ secrets.VITE_CARTODB_API_KEY }}
+        run: bun run build
+
+      - name: Subir artefacto de GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,6 @@
+{
+  "name": "Buses by XivIoT",
+  "description": "Horarios de autobuses offline, buscador Origen-Destino, mapa interactivo de líneas y posición teórica estimada. Parte de la suite XivIoT.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

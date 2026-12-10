@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Buses by XivIoT — Horarios Offline, Rutas y Posición Estimada</title>
+    <meta
+      name="description"
+      content="Consulta horarios de autobuses sin internet en Buses by XivIoT: buscador Origen-Destino, mapa interactivo de líneas y posición teórica estimada."
+    />
+    <meta name="theme-color" content="#f5f5f5" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Buses XivIoT" />
+
+    <link rel="canonical" href="https://xiviot.com/buses" />
+    <link rel="alternate" hreflang="es-ES" href="https://xiviot.com/buses" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Buses by XivIoT" />
+    <meta property="og:url" content="https://xiviot.com/buses" />
+    <meta property="og:title" content="Buses by XivIoT — Horarios Offline, Rutas y Posición Estimada" />
+    <meta
+      property="og:description"
+      content="Consulta horarios de autobuses sin internet: buscador Origen-Destino, mapa minimalista de líneas, calculadora entre paradas y posición teórica estimada."
+    />
+    <meta property="og:image" content="https://xiviot.com/buses/pwa-512x512.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Buses by XivIoT — Horarios Offline, Rutas y Posición Estimada" />
+    <meta
+      name="twitter:description"
+      content="PWA offline-first para consultar horarios, líneas y posición teórica estimada de autobuses. Parte de la suite XivIoT."
+    />
+    <meta name="twitter:image" content="https://xiviot.com/buses/pwa-512x512.png" />
+
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('xiviot-buses-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored ? stored === 'dark' : prefersDark;
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0f0f0f');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://xiviot.com/#organization",
+            "name": "XivIoT",
+            "url": "https://xiviot.com/",
+            "logo": "https://xiviot.com/buses/pwa-512x512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://xiviot.com/buses#website",
+            "url": "https://xiviot.com/buses",
+            "name": "Buses by XivIoT",
+            "inLanguage": "es-ES",
+            "publisher": {
+              "@id": "https://xiviot.com/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://xiviot.com/buses#webapp",
+            "name": "Buses by XivIoT",
+            "url": "https://xiviot.com/buses",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Works offline with IndexedDB and Service Worker.",
+            "inLanguage": "es-ES",
+            "description": "Aplicación web progresiva offline-first para consultar horarios GTFS de autobuses, trayectos Origen-Destino, mapa interactivo de líneas y posición teórica estimada.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "author": {
+              "@id": "https://xiviot.com/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://xiviot.com/buses#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Suite XivIoT",
+                "item": "https://xiviot.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Buses by XivIoT",
+                "item": "https://xiviot.com/buses"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://xiviot.com/buses#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Funciona Buses by XivIoT sin conexión a internet?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sí. El índice completo de paradas y líneas se almacena en IndexedDB en la primera visita y los horarios por línea se guardan bajo demanda mediante caché local para consultarlos 100 % sin conexión."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Qué es la posición teórica estimada del autobús?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Es una estimación geométrica calculada a partir del horario oficial GTFS y la hora actual del dispositivo, interpolando el avance del autobús entre paradas consecutivas sobre el trazado de la línea."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cómo localizar mi autobús en tiempo real con mi billete?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Desde la barra superior o cualquier expedición activa puedes abrir el módulo Localizar mi bus, guardar tu código localizador y consultar el seguimiento oficial del viaje."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-neutral-100 text-neutral-950 dark:bg-[#0f0f0f] dark:text-neutral-100 antialiased selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
