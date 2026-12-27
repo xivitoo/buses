@@ -10,7 +10,7 @@ export const BRAND_LOGO_PATH =
   'assets/aistudio/Gemini_Generated_Image_9g1zvy9g1zvy9g1z_50edfcb3.jpeg';
 
 export const STORAGE_KEYS = {
-  THEME: 'xiviot-buses-theme',
+  THEME: 'xiviot-theme',
   FAVORITES: 'xiviot-buses-favorites',
   KOFI_NEXT_SHOW_AT: 'xiviot-buses-kofi-next-at',
 } as const;
@@ -26,32 +26,32 @@ export interface ServiceColorConfig {
 }
 
 /**
- * Única excepción cromática permitida en la aplicación:
- * Directo (#62C74E), Supra (#4E8DC7), Nocturno (#C74E4E), Normal (#525252 / #a3a3a3 en oscuro)
+ * Colores de identificación por tipo de servicio integrados con M3 Adriatic Teal:
+ * Directo (#1e6b47 / #86d8ad), Supra (#4b607c / #b3c8e8), Nocturno (#ba1a1a / #ffb4ab), Normal (#4a6363 / #b0cccb)
  */
 export const SERVICE_COLORS: Record<ServiceType, ServiceColorConfig> = {
   Directo: {
     label: 'Directo',
-    hex: '#62C74E',
-    darkHex: '#62C74E',
+    hex: '#1e6b47',
+    darkHex: '#86d8ad',
     description: 'Servicios directos y exprés',
   },
   Supra: {
     label: 'Supra',
-    hex: '#4E8DC7',
-    darkHex: '#4E8DC7',
+    hex: '#4b607c',
+    darkHex: '#b3c8e8',
     description: 'Gama alta Supra / Eurobus',
   },
   Nocturno: {
     label: 'Nocturno',
-    hex: '#C74E4E',
-    darkHex: '#C74E4E',
+    hex: '#ba1a1a',
+    darkHex: '#ffb4ab',
     description: 'Salidas nocturnas y búho',
   },
   Normal: {
     label: 'Normal',
-    hex: '#525252',
-    darkHex: '#a3a3a3',
+    hex: '#4a6363',
+    darkHex: '#b0cccb',
     description: 'Líneas regulares y comarcales',
   },
 };

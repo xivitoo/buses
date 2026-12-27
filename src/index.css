@@ -1,16 +1,110 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Material Design 3 — XivIoT "Adriatic Teal" */
+:root {
+  --md-primary: #006a6a;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #cce8e7;
+  --md-on-primary-container: #051f1f;
+
+  --md-secondary: #4a6363;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #d5e6e5;
+  --md-on-secondary-container: #142d2d;
+
+  --md-tertiary: #4b607c;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #d3e4ff;
+  --md-on-tertiary-container: #041c35;
+
+  --md-surface: #f4fbf9;
+  --md-surface-dim: #d5dbd9;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #edf5f3;
+  --md-surface-container: #e6efed;
+  --md-surface-container-high: #e0e9e7;
+  --md-surface-container-highest: #dae3e1;
+
+  --md-on-surface: #161d1c;
+  --md-on-surface-variant: #3f4948;
+  --md-outline: #6f7978;
+  --md-outline-variant: #bfc9c7;
+
+  --md-success: #1e6b47;
+  --md-success-container: #d2f0df;
+  --md-on-success-container: #0b3420;
+
+  --md-warning: #7a5600;
+  --md-warning-container: #fbe7be;
+  --md-on-warning-container: #3b2600;
+
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #410002;
+
+  --md-scrim: rgba(14, 21, 20, 0.45);
+  --md-bar-glass: rgba(244, 251, 249, 0.88);
+  --md-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+.dark {
+  --md-primary: #80d5d4;
+  --md-on-primary: #003737;
+  --md-primary-container: #004f4f;
+  --md-on-primary-container: #9cf1f0;
+
+  --md-secondary: #b0cccb;
+  --md-on-secondary: #1b3534;
+  --md-secondary-container: #324b4b;
+  --md-on-secondary-container: #cce8e7;
+
+  --md-tertiary: #b3c8e8;
+  --md-on-tertiary: #1c314b;
+  --md-tertiary-container: #334863;
+  --md-on-tertiary-container: #d3e4ff;
+
+  --md-surface: #0e1514;
+  --md-surface-dim: #0e1514;
+  --md-surface-container-lowest: #090f0f;
+  --md-surface-container-low: #161d1c;
+  --md-surface-container: #1a2120;
+  --md-surface-container-high: #252b2a;
+  --md-surface-container-highest: #2f3635;
+
+  --md-on-surface: #dde4e2;
+  --md-on-surface-variant: #bec9c7;
+  --md-outline: #899392;
+  --md-outline-variant: #3f4948;
+
+  --md-success: #86d8ad;
+  --md-success-container: #134a30;
+  --md-on-success-container: #b8f0d0;
+
+  --md-warning: #f0c66b;
+  --md-warning-container: #4f3800;
+  --md-on-warning-container: #fce5b3;
+
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-error-container: #690005;
+  --md-on-error-container: #ffdad6;
+
+  --md-scrim: rgba(0, 0, 0, 0.6);
+  --md-bar-glass: rgba(14, 21, 20, 0.88);
+
+  color-scheme: dark;
+}
+
 @layer base {
-  :root {
-    font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    color-scheme: light;
-  }
-
-  .dark {
-    color-scheme: dark;
-  }
-
   html,
   body,
   #root {
@@ -19,11 +113,30 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    background-color: var(--md-surface);
+    color: var(--md-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }
 
 .font-mono-num {
-  font-family: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
@@ -35,121 +148,162 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Scrollbar minimalista monocroma (oculta en pantallas táctiles) */
+/* Movimiento sobrio Material Design 3 */
+.md-transition {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 180ms;
+  transition-timing-function: var(--md-ease);
+}
+
+.sheet-transition {
+  transition: transform 220ms var(--md-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-transition,
+  .sheet-transition,
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Scroll oculto de estilo nativo (mantiene scroll táctil, rueda y teclado) */
+html,
+body,
 .native-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(115, 115, 115, 0.35) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
 .native-scroll::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
-.native-scroll::-webkit-scrollbar-track {
+/* Scrollbar fina integrada con la paleta M3 para listas extensas en escritorio */
+.md-scrollbar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--md-outline-variant) 75%, transparent) transparent;
+}
+
+.md-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.md-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.native-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(115, 115, 115, 0.35);
+.md-scrollbar::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
   border-radius: 9999px;
 }
 
+.md-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--md-primary);
+}
+
 @media (pointer: coarse) {
-  .native-scroll {
+  .md-scrollbar {
     scrollbar-width: none;
   }
-  .native-scroll::-webkit-scrollbar {
+  .md-scrollbar::-webkit-scrollbar {
     display: none;
+    width: 0;
+    height: 0;
   }
 }
 
-/* Mapa Leaflet 100 % escala de grises y controles monocromos */
+/* Mapa Leaflet integrado con tokens Material Design 3 Adriatic Teal */
 .leaflet-container {
-  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif !important;
-  background-color: #f5f5f5 !important;
+  font-family: var(--font-sans) !important;
+  background-color: var(--md-surface) !important;
 }
 
-.dark .leaflet-container {
-  background-color: #0f0f0f !important;
+.tile-carto-m3 {
+  filter: grayscale(85%) sepia(8%) hue-rotate(135deg) saturate(1.1) contrast(1.02);
 }
 
-.leaflet-tile-pane {
-  filter: grayscale(100%) contrast(1.03);
+.dark .tile-carto-m3 {
+  filter: grayscale(82%) brightness(0.94) contrast(1.05);
 }
 
-.tile-osm-dark {
-  filter: grayscale(100%) invert(100%) brightness(0.92) contrast(1.05);
+.tile-osm-light-m3 {
+  filter: grayscale(85%) sepia(8%) hue-rotate(135deg) saturate(1.05) brightness(1.02) contrast(0.98);
+}
+
+.tile-osm-dark-m3 {
+  filter: grayscale(85%) invert(100%) brightness(0.9) contrast(1.06) hue-rotate(180deg);
 }
 
 .leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.85) !important;
-  color: #737373 !important;
+  background: var(--md-bar-glass) !important;
+  color: var(--md-on-surface-variant) !important;
   font-size: 10px !important;
-  padding: 2px 6px !important;
-  border-radius: 6px !important;
-  border: 1px solid #e5e5e5 !important;
-  backdrop-filter: blur(8px);
-}
-
-.dark .leaflet-control-attribution {
-  background: rgba(23, 23, 23, 0.85) !important;
-  color: #a3a3a3 !important;
-  border-color: #262626 !important;
+  padding: 2px 8px !important;
+  border-radius: 9999px !important;
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent) !important;
+  backdrop-filter: blur(10px);
+  margin-bottom: 6px !important;
+  margin-right: 8px !important;
 }
 
 .leaflet-control-attribution a {
-  color: #404040 !important;
+  color: var(--md-primary) !important;
   text-decoration: none !important;
 }
 
-.dark .leaflet-control-attribution a {
-  color: #d4d4d4 !important;
-}
-
 .leaflet-control-scale-line {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1.5px solid #404040 !important;
+  background: var(--md-bar-glass) !important;
+  border: 1.5px solid var(--md-outline) !important;
   border-top: none !important;
-  color: #0a0a0a !important;
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace !important;
+  color: var(--md-on-surface) !important;
+  font-family: var(--font-mono) !important;
   font-variant-numeric: tabular-nums !important;
   font-size: 10px !important;
   line-height: 1.2 !important;
   padding: 1px 6px !important;
+  border-radius: 0 0 6px 6px !important;
 }
 
-.dark .leaflet-control-scale-line {
-  background: rgba(23, 23, 23, 0.88) !important;
-  border-color: #d4d4d4 !important;
-  color: #fafafa !important;
+.leaflet-tooltip {
+  background: var(--md-surface-container-lowest) !important;
+  color: var(--md-on-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent) !important;
+  border-radius: 10px !important;
+  padding: 4px 10px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--md-scrim) 22%, transparent) !important;
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: var(--md-surface-container-lowest) !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: rgba(255, 255, 255, 0.96) !important;
-  color: #0a0a0a !important;
-  border: 1px solid #e5e5e5 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14) !important;
-}
-
-.dark .leaflet-popup-content-wrapper {
-  background: rgba(23, 23, 23, 0.96) !important;
-  color: #fafafa !important;
-  border-color: #262626 !important;
+  background: var(--md-surface-container-lowest) !important;
+  color: var(--md-on-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--md-scrim) 35%, transparent) !important;
 }
 
 .leaflet-popup-tip {
-  background: rgba(255, 255, 255, 0.96) !important;
-}
-
-.dark .leaflet-popup-tip {
-  background: rgba(23, 23, 23, 0.96) !important;
-}
-
-.sheet-transition {
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--md-surface-container-lowest) !important;
 }

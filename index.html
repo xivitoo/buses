@@ -8,7 +8,7 @@
       name="description"
       content="Consulta horarios de autobuses sin internet en Buses by XivIoT: buscador Origen-Destino, mapa interactivo de líneas y posición teórica estimada."
     />
-    <meta name="theme-color" content="#f5f5f5" />
+    <meta name="theme-color" content="#f4fbf9" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -41,13 +41,16 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('xiviot-buses-theme');
+          var stored = localStorage.getItem('xiviot-theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = stored ? stored === 'dark' : prefersDark;
+          var meta = document.querySelector('meta[name="theme-color"]');
           if (isDark) {
             document.documentElement.classList.add('dark');
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#0f0f0f');
+            if (meta) meta.setAttribute('content', '#0e1514');
+          } else {
+            document.documentElement.classList.remove('dark');
+            if (meta) meta.setAttribute('content', '#f4fbf9');
           }
         } catch (e) {}
       })();
@@ -145,7 +148,7 @@
       }
     </script>
   </head>
-  <body class="bg-neutral-100 text-neutral-950 dark:bg-[#0f0f0f] dark:text-neutral-100 antialiased selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-950">
+  <body class="bg-[var(--md-surface)] text-[var(--md-on-surface)] antialiased selection:bg-[var(--md-primary-container)] selection:text-[var(--md-on-primary-container)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -113,14 +113,14 @@ export function RouteDetailView({
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-6">
       {/* Cabecera de ficha de línea */}
-      <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 space-y-3 bg-neutral-50/70 dark:bg-[#141414]">
+      <div className="p-4 border-b border-[var(--md-outline-variant)]/45 space-y-3 bg-[var(--md-surface-container-low)]/70">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white cursor-pointer"
+            className="min-h-[40px] -ml-1.5 px-2.5 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2} />
             <span>Volver</span>
@@ -130,7 +130,7 @@ export function RouteDetailView({
             <button
               type="button"
               onClick={handleShareLine}
-              className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-xs font-medium text-neutral-700 dark:text-neutral-300 inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-full bg-[var(--md-surface-container-high)] text-xs font-medium text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] inline-flex items-center gap-1.5 md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
             >
               <Share2 className="h-3.5 w-3.5" strokeWidth={2} />
               <span>{copied ? 'Copiado' : 'Enlace'}</span>
@@ -138,7 +138,7 @@ export function RouteDetailView({
             <button
               type="button"
               onClick={() => setShowFavForm((v) => !v)}
-              className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-xs font-medium text-neutral-700 dark:text-neutral-300 inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-full bg-[var(--md-primary-container)] text-xs font-semibold text-[var(--md-on-primary-container)] hover:opacity-90 inline-flex items-center gap-1.5 md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
             >
               <Bookmark className="h-3.5 w-3.5" strokeWidth={2} />
               <span>Guardar</span>
@@ -147,43 +147,45 @@ export function RouteDetailView({
         </div>
 
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--md-on-surface-variant)]">
             <span
               className="h-2.5 w-2.5 rounded-full shrink-0"
               style={{backgroundColor: dotColor}}
               aria-hidden="true"
             />
-            <span className="font-semibold text-neutral-950 dark:text-white">{route.shortName}</span>
+            <span className="font-semibold text-[var(--md-on-surface)] font-mono-num">{route.shortName}</span>
             <span aria-hidden="true">·</span>
             <span>{route.serviceType}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono-num">{route.distanceKm} km</span>
+            <span className="tabular-nums">{route.distanceKm} km</span>
           </div>
-          <h2 className="text-base font-bold text-neutral-950 dark:text-white leading-snug">
+          <h2 className="text-base font-bold text-[var(--md-on-surface)] leading-snug">
             {route.longName}
           </h2>
         </div>
 
-        {/* Selector de sentido Ida / Vuelta */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717]">
+        {/* Selector segmentado M3 de sentido Ida / Vuelta */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-full border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-lowest)]">
           <button
             type="button"
             onClick={() => onChangeDirection(0)}
-            className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition cursor-pointer ${
+            aria-pressed={direction === 0}
+            className={`min-h-[40px] rounded-full px-3 text-xs font-semibold md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)] ${
               direction === 0
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
             }`}
           >
-            Ida (trazo continuo)
+            Ida (continuo)
           </button>
           <button
             type="button"
             onClick={() => onChangeDirection(1)}
-            className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition cursor-pointer ${
+            aria-pressed={direction === 1}
+            className={`min-h-[40px] rounded-full px-3 text-xs font-semibold md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)] ${
               direction === 1
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
             }`}
           >
             Vuelta (discontinuo)
@@ -192,16 +194,16 @@ export function RouteDetailView({
 
         {/* Guardar favorito con etiqueta rápida */}
         {showFavForm && stopAObj && stopBObj && (
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-3 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-medium text-neutral-800 dark:text-neutral-200">
+          <div className="rounded-[24px] border border-[var(--md-outline-variant)]/50 bg-[var(--md-surface-container-lowest)] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--md-on-surface)]">
               <span>Guardar trayecto frecuente</span>
               <button
                 type="button"
                 onClick={() => setShowFavForm(false)}
                 aria-label="Cerrar guardar favorito"
-                className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                className="h-8 w-8 -mr-1 rounded-full text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] flex items-center justify-center cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" strokeWidth={2} />
+                <X className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -210,10 +212,10 @@ export function RouteDetailView({
                   key={tag}
                   type="button"
                   onClick={() => setFavLabel(tag)}
-                  className={`min-h-[34px] px-3 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                  className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold md-transition cursor-pointer ${
                     favLabel === tag
-                      ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-950 dark:border-white'
-                      : 'border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300'
+                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                      : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }`}
                 >
                   {tag}
@@ -227,7 +229,7 @@ export function RouteDetailView({
                 value={favLabel}
                 onChange={(e) => setFavLabel(e.target.value)}
                 placeholder="Etiqueta (máx. 24 car.)"
-                className="flex-1 min-h-[40px] rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] px-2.5 text-xs text-neutral-950 dark:text-white focus:outline-none"
+                className="flex-1 min-h-[40px] rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)] px-3 text-xs text-[var(--md-on-surface)] focus:outline-none focus:border-[var(--md-primary)]"
               />
               <button
                 type="button"
@@ -235,7 +237,7 @@ export function RouteDetailView({
                   onSaveFavorite(favLabel.trim() || 'Favorito', stopAObj, stopBObj, route, direction);
                   setShowFavForm(false);
                 }}
-                className="min-h-[40px] px-3 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] px-4 rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-semibold hover:opacity-90 md-transition cursor-pointer"
               >
                 Guardar
               </button>
@@ -246,18 +248,18 @@ export function RouteDetailView({
 
       {/* Selector de expedición del día + estado teórico */}
       {directionTrips.length > 0 && (
-        <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 space-y-2 bg-white dark:bg-[#171717]">
+        <div className="px-4 py-3.5 border-b border-[var(--md-outline-variant)]/45 space-y-2.5 bg-[var(--md-surface)]">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-neutral-700 dark:text-neutral-300">
+            <span className="font-semibold text-[var(--md-on-surface-variant)]">
               Expedición de hoy
             </span>
             {tripLiveState && (
-              <span className="text-neutral-900 dark:text-neutral-100 font-medium">
+              <span className="text-[var(--md-primary)] font-semibold truncate">
                 {tripLiveState.statusLabel}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto native-scroll pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto native-scroll pb-0.5">
             {directionTrips.map((t) => {
               const selected = activeTrip?.id === t.id;
               return (
@@ -265,10 +267,10 @@ export function RouteDetailView({
                   key={t.id}
                   type="button"
                   onClick={() => onSelectTripForLivePosition(t.id)}
-                  className={`min-h-[36px] shrink-0 px-2.5 rounded-lg text-xs font-mono-num font-semibold border transition cursor-pointer ${
+                  className={`min-h-[38px] shrink-0 px-3.5 rounded-full text-xs font-mono-num font-semibold md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)] ${
                     selected
-                      ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-950 dark:border-white'
-                      : 'border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                      : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)]'
                   }`}
                 >
                   {formatTimeHHMM(t.stops[0].dep)}
@@ -281,9 +283,9 @@ export function RouteDetailView({
               href={BUS_LOCATOR_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[40px] rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center gap-1.5 transition"
+              className="w-full min-h-[42px] rounded-full bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] text-xs font-semibold hover:opacity-90 inline-flex items-center justify-center gap-2 md-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
             >
-              <BusFront className="h-3.5 w-3.5" strokeWidth={2} />
+              <BusFront className="h-4 w-4" strokeWidth={2} />
               <span>Abrir localizador oficial en tiempo real</span>
             </a>
           )}
@@ -291,46 +293,48 @@ export function RouteDetailView({
       )}
 
       {/* Calculadora entre paradas A -> B */}
-      <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141414]">
+      <div className="px-4 py-3 border-b border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)]/70">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+          <span className="text-xs font-semibold text-[var(--md-on-surface)]">
             Calculadora entre paradas (A → B)
           </span>
           {(segmentStopAId || segmentStopBId) && (
             <button
               type="button"
               onClick={onClearSegment}
-              className="text-xs text-neutral-500 hover:text-neutral-950 dark:hover:text-white underline cursor-pointer"
+              className="text-xs font-medium text-[var(--md-primary)] hover:underline cursor-pointer"
             >
               Limpiar tramo
             </button>
           )}
         </div>
         {segmentMetrics ? (
-          <div className="mt-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-3 space-y-1">
-            <div className="text-xs text-neutral-700 dark:text-neutral-300">
-              <span className="font-semibold text-neutral-950 dark:text-white">
+          <div className="mt-2 rounded-2xl border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-lowest)] p-3 space-y-1">
+            <div className="text-xs text-[var(--md-on-surface-variant)]">
+              <span className="font-semibold text-[var(--md-on-surface)]">
                 {stopsMap.get(segmentMetrics.orderedAId)?.name}
               </span>{' '}
               →{' '}
-              <span className="font-semibold text-neutral-950 dark:text-white">
+              <span className="font-semibold text-[var(--md-on-surface)]">
                 {stopsMap.get(segmentMetrics.orderedBId)?.name}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--md-on-surface-variant)] tabular-nums">
               <span>{segmentMetrics.intermediateStopsCount} paradas intermedias</span>
               <span aria-hidden="true">·</span>
               <span>{segmentMetrics.distanceKm} km</span>
               {segmentMetrics.durationMinutes !== null && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>{formatDurationMinutes(segmentMetrics.durationMinutes)}</span>
+                  <span className="font-semibold text-[var(--md-primary)]">
+                    {formatDurationMinutes(segmentMetrics.durationMinutes)}
+                  </span>
                 </>
               )}
             </div>
           </div>
         ) : (
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
             {segmentStopAId
               ? `Origen A: ${stopsMap.get(segmentStopAId)?.name}. Toca la parada final B en la lista o en el mapa.`
               : 'Toca cualquier parada en la lista o en el mapa para fijar A y B y calcular distancia y duración.'}
@@ -339,7 +343,7 @@ export function RouteDetailView({
       </div>
 
       {/* Listado paso a paso de paradas */}
-      <div className="divide-y divide-neutral-200 dark:divide-neutral-800 bg-white dark:bg-[#171717]">
+      <div className="divide-y divide-[var(--md-outline-variant)]/35 bg-[var(--md-surface)]">
         {stopIds.map((sid, idx) => {
           const stop = stopsMap.get(sid);
           const tripStop = activeTrip?.stops.find((s) => s.stopId === sid);
@@ -352,10 +356,10 @@ export function RouteDetailView({
               key={`${sid}-${idx}`}
               type="button"
               onClick={() => onSelectSegmentStop(sid)}
-              className={`w-full min-h-[54px] px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+              className={`w-full min-h-[56px] px-4 py-2.5 text-left flex items-center justify-between gap-3 md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-primary)] ${
                 isA || isB
-                  ? 'bg-neutral-100 dark:bg-neutral-800/70'
-                  : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/30'
+                  ? 'bg-[var(--md-primary-container)]/35'
+                  : 'hover:bg-[var(--md-surface-container-low)]'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -363,29 +367,39 @@ export function RouteDetailView({
                   <span
                     className={`h-3 w-3 rounded-full border-2 ${
                       isA || isB
-                        ? 'bg-neutral-900 border-neutral-900 dark:bg-white dark:border-white'
+                        ? 'bg-[var(--md-primary)] border-[var(--md-primary)]'
                         : isNearLive
-                          ? 'bg-neutral-900 border-neutral-400 dark:bg-white dark:border-neutral-500'
-                          : 'bg-white border-neutral-400 dark:bg-[#171717] dark:border-neutral-600'
+                          ? 'bg-[var(--md-success)] border-[var(--md-success-container)]'
+                          : 'bg-[var(--md-surface-container-lowest)] border-[var(--md-outline)]'
                     }`}
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-neutral-950 dark:text-white truncate">
+                  <div className="text-sm font-medium text-[var(--md-on-surface)] truncate">
                     {stop?.name || sid}
                   </div>
-                  <div className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-                    <span>{isA ? 'Parada A' : isB ? 'Parada B' : idx === 0 ? 'Cabecera' : idx === stopIds.length - 1 ? 'Destino final' : `Parada ${idx + 1}`}</span>
+                  <div className="text-xs text-[var(--md-on-surface-variant)] flex items-center gap-1.5">
+                    <span>
+                      {isA
+                        ? 'Parada A'
+                        : isB
+                          ? 'Parada B'
+                          : idx === 0
+                            ? 'Cabecera'
+                            : idx === stopIds.length - 1
+                              ? 'Destino final'
+                              : `Parada ${idx + 1}`}
+                    </span>
                     {tripStop?.distKm !== undefined && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono-num">{Math.round(tripStop.distKm)} km</span>
+                        <span className="tabular-nums">{Math.round(tripStop.distKm)} km</span>
                       </>
                     )}
                     {isNearLive && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                        <span className="font-semibold text-[var(--md-success)]">
                           Bus estimado aquí
                         </span>
                       </>
@@ -394,7 +408,7 @@ export function RouteDetailView({
                 </div>
               </div>
 
-              <div className="shrink-0 text-right font-mono-num text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+              <div className="shrink-0 text-right font-mono-num text-sm font-semibold text-[var(--md-on-surface)]">
                 {tripStop ? formatTimeHHMM(tripStop.dep) : '—'}
               </div>
             </button>

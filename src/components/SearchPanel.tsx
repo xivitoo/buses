@@ -3,6 +3,7 @@ import {
   Bookmark,
   BusFront,
   Calendar,
+  Clock,
   MapPin,
   MessageCircle,
   Navigation,
@@ -147,15 +148,15 @@ export function SearchPanel({
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-6">
       {/* Formulario Origen -> Destino */}
-      <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 space-y-2.5 bg-neutral-50/70 dark:bg-[#141414]">
+      <div className="p-4 border-b border-[var(--md-outline-variant)]/45 space-y-2.5 bg-[var(--md-surface-container-low)]/70">
         <div className="relative flex items-stretch gap-2">
           <div className="flex-1 min-w-0 space-y-2">
             {/* Origen */}
             <div className="relative">
-              <div className="flex items-center min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 focus-within:border-neutral-900 dark:focus-within:border-neutral-200 transition-colors">
-                <MapPin className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400 mr-2" strokeWidth={2} />
+              <div className="flex items-center min-h-[46px] rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] px-3.5 focus-within:border-[var(--md-primary)] focus-within:ring-2 focus-within:ring-[var(--md-primary)]/20 md-transition">
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--md-primary)] mr-2.5" strokeWidth={2} />
                 <input
                   type="text"
                   value={focusedField === 'origin' ? originQuery : originStop?.name || originQuery}
@@ -167,7 +168,7 @@ export function SearchPanel({
                   onChange={(e) => setOriginQuery(e.target.value)}
                   placeholder="Origen (ciudad o estación)"
                   aria-label="Parada de origen"
-                  className="w-full min-w-0 bg-transparent text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/70 focus:outline-none"
                 />
                 {originId && (
                   <button
@@ -177,15 +178,15 @@ export function SearchPanel({
                       onChangeOrigin('');
                       setOriginQuery('');
                     }}
-                    className="p-1.5 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                    className="h-9 w-9 -mr-1.5 rounded-full text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] flex items-center justify-center md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                   >
-                    <X className="h-3.5 w-3.5" strokeWidth={2} />
+                    <X className="h-4 w-4" strokeWidth={2} />
                   </button>
                 )}
               </div>
 
               {focusedField === 'origin' && originSuggestions.length > 0 && (
-                <ul className="absolute left-0 right-0 top-[48px] z-30 max-h-56 overflow-y-auto native-scroll rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shadow-lg divide-y divide-neutral-100 dark:divide-neutral-800">
+                <ul className="absolute left-0 right-0 top-[52px] z-30 max-h-56 overflow-y-auto native-scroll rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] shadow-lg divide-y divide-[var(--md-outline-variant)]/30">
                   {originSuggestions.map((s) => (
                     <li key={s.id}>
                       <button
@@ -196,12 +197,12 @@ export function SearchPanel({
                           setOriginQuery(s.name);
                           setFocusedField(null);
                         }}
-                        className="w-full min-h-[44px] px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm hover:bg-[var(--md-surface-container)] md-transition flex items-center justify-between gap-2 cursor-pointer"
                       >
-                        <span className="truncate font-medium text-neutral-900 dark:text-neutral-100">
+                        <span className="truncate font-medium text-[var(--md-on-surface)]">
                           {s.name}
                         </span>
-                        <span className="text-xs text-neutral-400 font-mono-num shrink-0">
+                        <span className="text-xs text-[var(--md-on-surface-variant)] tabular-nums shrink-0">
                           {s.routes.length} lín.
                         </span>
                       </button>
@@ -213,8 +214,8 @@ export function SearchPanel({
 
             {/* Destino */}
             <div className="relative">
-              <div className="flex items-center min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 focus-within:border-neutral-900 dark:focus-within:border-neutral-200 transition-colors">
-                <Navigation className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400 mr-2" strokeWidth={2} />
+              <div className="flex items-center min-h-[46px] rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] px-3.5 focus-within:border-[var(--md-primary)] focus-within:ring-2 focus-within:ring-[var(--md-primary)]/20 md-transition">
+                <Navigation className="h-4 w-4 shrink-0 text-[var(--md-secondary)] mr-2.5" strokeWidth={2} />
                 <input
                   type="text"
                   value={focusedField === 'dest' ? destQuery : destStop?.name || destQuery}
@@ -226,7 +227,7 @@ export function SearchPanel({
                   onChange={(e) => setDestQuery(e.target.value)}
                   placeholder="Destino (ciudad o estación)"
                   aria-label="Parada de destino"
-                  className="w-full min-w-0 bg-transparent text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/70 focus:outline-none"
                 />
                 {destinationId && (
                   <button
@@ -236,15 +237,15 @@ export function SearchPanel({
                       onChangeDestination('');
                       setDestQuery('');
                     }}
-                    className="p-1.5 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                    className="h-9 w-9 -mr-1.5 rounded-full text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] flex items-center justify-center md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                   >
-                    <X className="h-3.5 w-3.5" strokeWidth={2} />
+                    <X className="h-4 w-4" strokeWidth={2} />
                   </button>
                 )}
               </div>
 
               {focusedField === 'dest' && destSuggestions.length > 0 && (
-                <ul className="absolute left-0 right-0 top-[48px] z-30 max-h-56 overflow-y-auto native-scroll rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shadow-lg divide-y divide-neutral-100 dark:divide-neutral-800">
+                <ul className="absolute left-0 right-0 top-[52px] z-30 max-h-56 overflow-y-auto native-scroll rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] shadow-lg divide-y divide-[var(--md-outline-variant)]/30">
                   {destSuggestions.map((s) => (
                     <li key={s.id}>
                       <button
@@ -255,12 +256,12 @@ export function SearchPanel({
                           setDestQuery(s.name);
                           setFocusedField(null);
                         }}
-                        className="w-full min-h-[44px] px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm hover:bg-[var(--md-surface-container)] md-transition flex items-center justify-between gap-2 cursor-pointer"
                       >
-                        <span className="truncate font-medium text-neutral-900 dark:text-neutral-100">
+                        <span className="truncate font-medium text-[var(--md-on-surface)]">
                           {s.name}
                         </span>
-                        <span className="text-xs text-neutral-400 font-mono-num shrink-0">
+                        <span className="text-xs text-[var(--md-on-surface-variant)] tabular-nums shrink-0">
                           {s.routes.length} lín.
                         </span>
                       </button>
@@ -277,16 +278,16 @@ export function SearchPanel({
             onClick={onSwapStops}
             aria-label="Intercambiar origen y destino"
             title="Intercambiar sentido"
-            className="w-11 shrink-0 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] transition flex items-center justify-center cursor-pointer"
+            className="w-11 shrink-0 rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] hover:opacity-90 active:scale-[0.97] md-transition flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
           >
             <ArrowLeftRight className="h-4 w-4 rotate-90" strokeWidth={2} />
           </button>
         </div>
 
-        {/* Selector de fecha + Guardar favorito si hay trayecto */}
+        {/* Selector de fecha + Guardar favorito */}
         <div className="flex items-center gap-2">
-          <label className="flex-1 min-h-[44px] flex items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 text-xs sm:text-sm text-neutral-900 dark:text-neutral-100">
-            <Calendar className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" strokeWidth={2} />
+          <label className="flex-1 min-h-[44px] flex items-center gap-2.5 rounded-2xl border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] px-3.5 text-xs sm:text-sm text-[var(--md-on-surface)]">
+            <Calendar className="h-4 w-4 shrink-0 text-[var(--md-on-surface-variant)]" strokeWidth={2} />
             <input
               type="date"
               value={dateInput}
@@ -300,7 +301,7 @@ export function SearchPanel({
             <button
               type="button"
               onClick={() => onSaveCorridorFavorite(originStop, destStop, expeditions[0]?.route, expeditions[0]?.dir)}
-              className="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 text-xs font-medium text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] transition cursor-pointer"
+              className="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] px-4 text-xs font-semibold hover:opacity-90 active:scale-[0.98] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
             >
               <Bookmark className="h-3.5 w-3.5" strokeWidth={2} />
               <span>Guardar</span>
@@ -311,16 +312,16 @@ export function SearchPanel({
 
       {/* Estado inicial sin origen/destino completo */}
       {(!originId || !destinationId) && (
-        <div className="p-4 space-y-4">
-          <div className="space-y-1">
-            <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
+        <div className="p-4 space-y-3">
+          <div className="space-y-1 px-0.5">
+            <h2 className="text-sm font-semibold text-[var(--md-on-surface)]">
               Trayectos habituales
             </h2>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Selecciona un corredor o escribe origen y destino arriba para consultar horarios offline.
+            <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
+              Elige un corredor o introduce origen y destino arriba para consultar horarios sin conexión.
             </p>
           </div>
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] overflow-hidden">
+          <div className="rounded-[24px] border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] overflow-hidden divide-y divide-[var(--md-outline-variant)]/35">
             {popularPairs.map((pair) => (
               <button
                 key={`${pair.originId}-${pair.destId}`}
@@ -329,12 +330,12 @@ export function SearchPanel({
                   onChangeOrigin(pair.originId);
                   onChangeDestination(pair.destId);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
+                className="w-full min-h-[52px] px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-[var(--md-surface-container-high)] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-primary)]"
               >
-                <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
+                <span className="text-sm font-medium text-[var(--md-on-surface)] truncate">
                   {pair.label}
                 </span>
-                <span className="text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
+                <span className="text-xs font-medium text-[var(--md-primary)] shrink-0">
                   Consultar
                 </span>
               </button>
@@ -345,36 +346,40 @@ export function SearchPanel({
 
       {/* Cargando fragmentos de horario */}
       {originId && destinationId && isLoadingSchedules && (
-        <div className="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
-          Cargando expediciones locales...
+        <div className="p-6 text-center space-y-2">
+          <div className="mx-auto h-6 w-6 rounded-full border-2 border-[var(--md-primary-container)] border-t-[var(--md-primary)] animate-spin" />
+          <p className="text-xs font-medium text-[var(--md-on-surface-variant)]">
+            Cargando expediciones locales...
+          </p>
         </div>
       )}
 
       {/* Sin resultados */}
       {originId && destinationId && !isLoadingSchedules && expeditions.length === 0 && (
-        <div className="p-5 text-center space-y-1.5">
-          <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-            Sin expediciones directas encontradas
-          </p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            {serviceFilter !== 'Todos'
-              ? `Prueba cambiando el filtro "${serviceFilter}" a "Todos" o elige otra fecha.`
-              : 'No hay salidas directas entre estas paradas para la fecha seleccionada.'}
-          </p>
+        <div className="p-4">
+          <div className="rounded-[24px] border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] p-5 text-center space-y-1.5">
+            <p className="text-sm font-semibold text-[var(--md-on-surface)]">
+              Sin expediciones directas
+            </p>
+            <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
+              {serviceFilter !== 'Todos'
+                ? `Prueba cambiando el filtro "${serviceFilter}" a "Todos" o elige otra fecha.`
+                : 'No hay salidas directas entre estas paradas para la fecha seleccionada.'}
+            </p>
+          </div>
         </div>
       )}
 
-      {/* Listado limpio de expediciones */}
+      {/* Listado de expediciones */}
       {originId && destinationId && !isLoadingSchedules && expeditions.length > 0 && (
-        <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
-          <div className="px-4 py-2.5 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-50/50 dark:bg-[#141414]">
-            <span>
-              <strong className="font-semibold text-neutral-900 dark:text-neutral-100 font-mono-num">
+        <div className="divide-y divide-[var(--md-outline-variant)]/40">
+          <div className="px-4 py-2.5 flex items-center justify-between text-xs text-[var(--md-on-surface-variant)] bg-[var(--md-surface-container-low)]/70">
+            <span className="tabular-nums">
+              <strong className="font-semibold text-[var(--md-on-surface)]">
                 {expeditions.length}
               </strong>{' '}
-              expediciones encontradas
+              expediciones · {serviceFilter}
             </span>
-            <span>{serviceFilter}</span>
           </div>
 
           {expeditions.map((exp) => {
@@ -384,20 +389,29 @@ export function SearchPanel({
 
             const waText = `Bus ${exp.route.shortName} (${exp.route.serviceType}): ${exp.originStopName} ${exp.departureTime} → ${exp.destinationStopName} ${exp.arrivalTime} · ${buildDeepLinkUrl({originId: exp.originStopId, destinationId: exp.destinationStopId})}`;
 
+            const statusClasses =
+              exp.isImminent
+                ? 'bg-[var(--md-warning-container)] text-[var(--md-on-warning-container)]'
+                : exp.statusKind === 'en_route'
+                  ? 'bg-[var(--md-success-container)] text-[var(--md-on-success-container)]'
+                  : exp.statusKind === 'finished'
+                    ? 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)]'
+                    : 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]';
+
             return (
               <div
                 key={exp.tripId}
-                className={`p-4 transition-colors ${
+                className={`p-4 md-transition ${
                   isSelected
-                    ? 'bg-neutral-100/90 dark:bg-neutral-800/60'
-                    : 'bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:hover:bg-neutral-800/35'
+                    ? 'bg-[var(--md-primary-container)]/30'
+                    : 'bg-[var(--md-surface)] hover:bg-[var(--md-surface-container-low)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    {/* Línea + Tipo servicio + Días (sin píldoras) */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-neutral-900 dark:text-neutral-100">
+                    {/* Metadatos en una línea limpia con separadores · */}
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--md-on-surface-variant)]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--md-on-surface)]">
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{backgroundColor: serviceDotColor}}
@@ -411,37 +425,32 @@ export function SearchPanel({
                       <span>{exp.operatingDaysLabel}</span>
                     </div>
 
-                    {/* Horas y duración en .font-mono-num */}
+                    {/* Horas y duración tabulares */}
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-lg font-bold tracking-tight text-neutral-950 dark:text-white font-mono-num">
+                      <span className="text-lg font-bold tracking-tight text-[var(--md-on-surface)] font-mono-num">
                         {exp.departureTime}
                       </span>
-                      <span className="text-xs text-neutral-400" aria-hidden="true">
+                      <span className="text-xs text-[var(--md-on-surface-variant)]" aria-hidden="true">
                         →
                       </span>
-                      <span className="text-lg font-bold tracking-tight text-neutral-950 dark:text-white font-mono-num">
+                      <span className="text-lg font-bold tracking-tight text-[var(--md-on-surface)] font-mono-num">
                         {exp.arrivalTime}
                       </span>
-                      <span className="text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
+                      <span className="text-xs text-[var(--md-on-surface-variant)] tabular-nums">
                         {formatDurationMinutes(exp.durationMinutes)}
                       </span>
                     </div>
 
-                    {/* Estado teórico estrictamente monocromo */}
+                    {/* Estado semántico con icono + texto */}
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-                          exp.isImminent
-                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                            : exp.statusKind === 'finished'
-                              ? 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
-                              : 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100'
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClasses}`}
                       >
-                        {exp.statusLabel}
+                        <Clock className="h-3 w-3 shrink-0" strokeWidth={2} />
+                        <span>{exp.statusLabel}</span>
                       </span>
                       {exp.theoreticalPosition && (
-                        <span className="text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
+                        <span className="text-xs text-[var(--md-on-surface-variant)] tabular-nums">
                           {exp.theoreticalPosition.progressPercent}% del recorrido
                         </span>
                       )}
@@ -449,27 +458,27 @@ export function SearchPanel({
                   </div>
 
                   {/* Precio tabular */}
-                  <div className="text-right shrink-0 space-y-1">
+                  <div className="text-right shrink-0 space-y-0.5">
                     {exp.priceEur !== undefined && (
-                      <div className="text-sm font-bold text-neutral-950 dark:text-white font-mono-num">
+                      <div className="text-sm font-bold text-[var(--md-on-surface)] tabular-nums">
                         {exp.priceEur.toFixed(2).replace('.', ',')} €
                       </div>
                     )}
-                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-num">
+                    <div className="text-[11px] text-[var(--md-on-surface-variant)] tabular-nums">
                       {exp.distanceKm} km · {exp.stopsCount} par.
                     </div>
                   </div>
                 </div>
 
-                {/* Acciones táctiles */}
+                {/* Acciones táctiles redondeadas M3 */}
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onSelectExpedition(exp)}
-                    className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    className={`min-h-[40px] px-4 rounded-full text-xs font-semibold md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)] ${
                       isSelected
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
-                        : 'border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                        ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                        : 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] hover:opacity-90'
                     }`}
                   >
                     {isSelected ? 'Viendo en mapa' : 'Ver en mapa'}
@@ -478,7 +487,7 @@ export function SearchPanel({
                   <button
                     type="button"
                     onClick={() => onOpenRouteDetail(exp.route.id, exp.dir)}
-                    className="min-h-[40px] px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+                    className="min-h-[40px] px-3.5 rounded-full bg-[var(--md-surface-container-high)] text-xs font-medium text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                   >
                     Paradas
                   </button>
@@ -488,7 +497,7 @@ export function SearchPanel({
                       href={BUS_LOCATOR_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center gap-1 transition"
+                      className="min-h-[40px] px-3.5 rounded-full bg-[var(--md-surface-container-high)] text-xs font-medium text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] inline-flex items-center gap-1.5 md-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                     >
                       <BusFront className="h-3.5 w-3.5" strokeWidth={2} />
                       <span>Localizar</span>
@@ -501,7 +510,7 @@ export function SearchPanel({
                     rel="noopener noreferrer"
                     aria-label="Compartir por WhatsApp"
                     title="Compartir por WhatsApp"
-                    className="min-h-[40px] min-w-[40px] rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center transition"
+                    className="min-h-[40px] min-w-[40px] rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] inline-flex items-center justify-center md-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" strokeWidth={2} />
                   </a>
@@ -511,7 +520,7 @@ export function SearchPanel({
                     onClick={() => handleCopyShare(exp)}
                     aria-label="Compartir enlace del trayecto"
                     title="Copiar enlace"
-                    className="min-h-[40px] px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1c1c1c] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center gap-1 transition cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-full bg-[var(--md-surface-container-high)] text-xs font-medium text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] inline-flex items-center gap-1.5 md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                   >
                     <Share2 className="h-3.5 w-3.5" strokeWidth={2} />
                     {copiedId === exp.tripId && <span>Copiado</span>}

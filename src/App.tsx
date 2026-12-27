@@ -433,19 +433,24 @@ export default function App() {
   const renderPanelContent = () => {
     if (loadError) {
       return (
-        <div className="p-6 text-center space-y-2">
-          <p className="text-sm font-semibold text-neutral-950 dark:text-white">
-            No se pudo cargar el índice GTFS
-          </p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">{loadError}</p>
+        <div className="p-5">
+          <div className="rounded-2xl border border-[var(--md-error)]/30 bg-[var(--md-error-container)] text-[var(--md-on-error-container)] p-4 text-center space-y-1.5">
+            <p className="text-sm font-semibold">
+              No se pudo cargar el índice GTFS
+            </p>
+            <p className="text-xs opacity-90">{loadError}</p>
+          </div>
         </div>
       );
     }
 
     if (!indexData) {
       return (
-        <div className="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
-          Inicializando base GTFS local...
+        <div className="p-6 text-center space-y-2">
+          <div className="mx-auto h-8 w-8 rounded-full border-2 border-[var(--md-primary-container)] border-t-[var(--md-primary)] animate-spin" />
+          <p className="text-xs font-medium text-[var(--md-on-surface-variant)]">
+            Cargando horarios locales...
+          </p>
         </div>
       );
     }
@@ -557,10 +562,12 @@ export default function App() {
   };
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex bg-neutral-100 dark:bg-[#0f0f0f] text-neutral-950 dark:text-neutral-100">
-      {/* Escritorio: panel lateral izquierdo fijo 410px */}
+    <div className="h-[100dvh] w-full overflow-hidden flex bg-[var(--md-surface)] text-[var(--md-on-surface)]">
+      {/* Escritorio: Navigation Rail (88px) + panel lateral */}
       <DesktopSidebar
         activeTab={activeTab}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
         onChangeTab={(tab) => {
           setSelectedRouteId(null);
           setActiveTab(tab);
@@ -592,18 +599,21 @@ export default function App() {
           onInstallClick={handleInstallClick}
         />
 
-        {/* Tarjeta flotante discreta cuando hay una expedición en ruta seleccionada */}
+        {/* Tarjeta flotante M3 cuando hay una expedición en ruta seleccionada */}
         {activeExpedition?.theoreticalPosition && (
-          <div className="hidden lg:flex items-center gap-3 absolute top-28 right-4 z-[460] max-w-xs rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 backdrop-blur-md px-3.5 py-2.5 shadow-sm text-xs">
+          <div
+            className="hidden lg:flex items-center gap-3 absolute top-28 right-4 z-[460] max-w-xs rounded-[24px] border border-[var(--md-outline-variant)]/50 backdrop-blur-xl px-4 py-3 shadow-sm text-xs"
+            style={{backgroundColor: 'var(--md-bar-glass)'}}
+          >
             <div className="min-w-0 space-y-0.5">
-              <div className="font-semibold text-neutral-950 dark:text-white truncate">
+              <div className="font-semibold text-[var(--md-on-surface)] truncate tabular-nums">
                 {activeExpedition.route.shortName} · {activeExpedition.departureTime}
               </div>
-              <div className="text-neutral-600 dark:text-neutral-300 truncate">
+              <div className="text-[var(--md-on-surface-variant)] truncate">
                 {activeExpedition.statusLabel}
               </div>
-              <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-num">
-                Avance teórico: {activeExpedition.theoreticalPosition.progressPercent}% ·{' '}
+              <div className="text-[11px] text-[var(--md-primary)] font-semibold font-mono-num">
+                Avance teórico {activeExpedition.theoreticalPosition.progressPercent}% ·{' '}
                 {formatDurationMinutes(activeExpedition.durationMinutes)}
               </div>
             </div>
@@ -629,12 +639,14 @@ export default function App() {
         />
       </main>
 
-      {/* Móvil (< lg): barra superior + hoja inferior deslizable + navegación inferior */}
+      {/* Móvil y Tablet (< lg): Top App Bar + Bottom Sheet + Bottom Navigation Bar */}
       <MobileShell
         activeTab={activeTab}
+        isDark={isDark}
         sheetSnap={sheetSnap}
         sheetTitle={sheetTitle}
         sheetMeta={sheetMeta}
+        onToggleTheme={toggleTheme}
         onChangeTab={(tab) => {
           setSelectedRouteId(null);
           setActiveTab(tab);

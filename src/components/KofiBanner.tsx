@@ -10,6 +10,8 @@ import {
 export function KofiCupIcon({className = 'h-4 w-4'}: {className?: string}) {
   return (
     <svg
+      width={16}
+      height={16}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -101,22 +103,22 @@ export function KofiBanner() {
     <div
       role="dialog"
       aria-label="Apoyar Buses by XivIoT"
-      className="fixed bottom-20 lg:bottom-4 right-3 lg:right-20 z-[650] w-[calc(100vw-24px)] max-w-sm rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 backdrop-blur-xl p-4 shadow-xl"
+      className="fixed bottom-[88px] lg:bottom-4 right-3 lg:right-20 z-[650] w-[calc(100vw-24px)] max-w-sm rounded-[24px] border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/95 backdrop-blur-xl p-4 shadow-xl"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-neutral-950 dark:text-white">
+          <p className="text-sm font-semibold text-[var(--md-on-surface)]">
             ¿Te resulta útil Buses by XivIoT?
           </p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-            La suite es gratuita, sin anuncios y 100 % offline. Puedes apoyar el mantenimiento del servidor.
+          <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
+            La suite es gratuita, sin anuncios y funciona offline. Puedes apoyar el mantenimiento del servidor.
           </p>
         </div>
         <button
           type="button"
           onClick={dismissForTenMinutes}
           aria-label="Cerrar aviso"
-          className="h-11 w-11 -mr-2 -mt-2 shrink-0 rounded-xl text-neutral-500 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center cursor-pointer"
+          className="h-10 w-10 -mr-1.5 -mt-1.5 shrink-0 rounded-full text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] flex items-center justify-center md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
         >
           <X className="h-4 w-4" strokeWidth={2} />
         </button>
@@ -128,7 +130,7 @@ export function KofiBanner() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={dismissForTenMinutes}
-          className="flex-1 min-h-[44px] rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 px-3 text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition"
+          className="flex-1 min-h-[44px] rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)] px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 md-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
         >
           <KofiCupIcon className="h-4 w-4 shrink-0" />
           <span>Donación</span>
@@ -136,7 +138,7 @@ export function KofiBanner() {
         <button
           type="button"
           onClick={dismissForTenMinutes}
-          className="min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+          className="min-h-[44px] rounded-full bg-[var(--md-surface-container-high)] px-4 text-xs font-medium text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-highest)] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
         >
           Ahora no
         </button>

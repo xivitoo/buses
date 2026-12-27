@@ -42,10 +42,10 @@ export function LinesPanel({
   const remainingCount = Math.max(0, filtered.length - visibleRoutes.length);
 
   return (
-    <div className="flex flex-col">
-      <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141414] space-y-2">
-        <div className="flex items-center min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] px-3 focus-within:border-neutral-900 dark:focus-within:border-neutral-200 transition-colors">
-          <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400 mr-2" strokeWidth={2} />
+    <div className="flex flex-col pb-6">
+      <div className="p-4 border-b border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)]/70 space-y-2.5">
+        <div className="flex items-center min-h-[44px] rounded-full border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-lowest)] px-4 focus-within:border-[var(--md-primary)] focus-within:ring-2 focus-within:ring-[var(--md-primary)]/20 md-transition">
+          <Search className="h-4 w-4 shrink-0 text-[var(--md-primary)] mr-2.5" strokeWidth={2} />
           <input
             type="text"
             value={query}
@@ -55,18 +55,17 @@ export function LinesPanel({
             }}
             placeholder="Filtrar líneas por código o ciudad..."
             aria-label="Filtrar líneas"
-            className="w-full min-w-0 bg-transparent text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none"
+            className="w-full min-w-0 bg-transparent text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/70 focus:outline-none"
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-num px-0.5">
-          <span>{filtered.length} líneas disponibles</span>
-          <span>{serviceFilter}</span>
+        <div className="flex items-center justify-between text-xs text-[var(--md-on-surface-variant)] tabular-nums px-1">
+          <span>{filtered.length} líneas · {serviceFilter}</span>
         </div>
       </div>
 
-      <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+      <div className="divide-y divide-[var(--md-outline-variant)]/35">
         {filtered.length === 0 ? (
-          <div className="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="p-6 text-center text-xs text-[var(--md-on-surface-variant)]">
             No hay líneas que coincidan con el filtro actual.
           </div>
         ) : (
@@ -79,25 +78,25 @@ export function LinesPanel({
                   key={route.id}
                   type="button"
                   onClick={() => onSelectRoute(route)}
-                  className="w-full min-h-[64px] px-4 py-3 text-left flex items-center justify-between gap-3 bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
+                  className="w-full min-h-[68px] px-4 py-3 text-left flex items-center justify-between gap-3 bg-[var(--md-surface)] hover:bg-[var(--md-surface-container-low)] md-transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-primary)]"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--md-on-surface-variant)]">
                       <span
                         className="h-2.5 w-2.5 rounded-full shrink-0"
                         style={{backgroundColor: dotColor}}
                         aria-hidden="true"
                       />
-                      <span className="font-semibold text-neutral-950 dark:text-white truncate">
+                      <span className="font-semibold text-[var(--md-on-surface)] font-mono-num truncate">
                         {route.shortName}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{route.serviceType}</span>
                     </div>
-                    <div className="text-sm font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                    <div className="text-sm font-medium text-[var(--md-on-surface)] truncate">
                       {route.longName}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono-num">
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--md-on-surface-variant)] tabular-nums">
                       <span>{route.stops0.length} paradas</span>
                       <span aria-hidden="true">·</span>
                       <span>{route.distanceKm} km</span>
@@ -109,17 +108,17 @@ export function LinesPanel({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={2} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--md-on-surface-variant)]" strokeWidth={2} />
                 </button>
               );
             })}
 
             {remainingCount > 0 && (
-              <div className="p-4 bg-neutral-50/70 dark:bg-[#141414]">
+              <div className="p-4 bg-[var(--md-surface-container-low)]/70">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="w-full min-h-[44px] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-xs font-semibold text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer font-mono-num"
+                  className="w-full min-h-[44px] rounded-full bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] text-xs font-semibold hover:opacity-90 md-transition cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
                 >
                   Mostrar más líneas ({remainingCount} restantes)
                 </button>

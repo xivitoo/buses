@@ -32,6 +32,25 @@ interface BusMapProps {
 const SPAIN_CENTER: [number, number] = [40.42, -3.7];
 const SPAIN_ZOOM = 6;
 
+const M3_CANVAS = {
+  light: {
+    surface: '#f4fbf9',
+    lowest: '#ffffff',
+    primary: '#006a6a',
+    onPrimary: '#ffffff',
+    onSurface: '#161d1c',
+    secondary: '#4a6363',
+  },
+  dark: {
+    surface: '#0e1514',
+    lowest: '#090f0f',
+    primary: '#80d5d4',
+    onPrimary: '#003737',
+    onSurface: '#dde4e2',
+    secondary: '#b0cccb',
+  },
+} as const;
+
 export function BusMap({
   stops,
   routes,
@@ -69,13 +88,13 @@ export function BusMap({
     const isDesktop = window.innerWidth >= 1024;
     if (isDesktop) {
       return {
-        paddingTopLeft: L.point(32, 112),
-        paddingBottomRight: L.point(48, 84),
+        paddingTopLeft: L.point(32, 118),
+        paddingBottomRight: L.point(52, 88),
       };
     }
-    const bottomPad = sheetSnap === 'full' ? 320 : sheetSnap === 'mid' ? 280 : 120;
+    const bottomPad = sheetSnap === 'full' ? 320 : sheetSnap === 'mid' ? 280 : 128;
     return {
-      paddingTopLeft: L.point(24, 156),
+      paddingTopLeft: L.point(24, 172),
       paddingBottomRight: L.point(24, bottomPad),
     };
   };
@@ -118,7 +137,7 @@ export function BusMap({
     };
   }, [onResetViewRef]);
 
-  // Actualizar capa base CartoDB Positron (claro) / Dark Matter (oscuro)
+  // Actualizar capa base CartoDB Positron (claro) / Dark Matter (oscuro) o OSM adaptado a M3
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -135,7 +154,7 @@ export function BusMap({
       tileLayerRef.current = L.tileLayer(tileUrl, {
         subdomains: 'abcd',
         maxZoom: 19,
-        className: 'tile-carto-grayscale',
+        className: 'tile-carto-m3',
         attribution: '&copy; OpenStreetMap &copy; CARTO',
       }).addTo(map);
     } else {
@@ -143,7 +162,7 @@ export function BusMap({
         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
           maxZoom: 19,
-          className: isDark ? 'tile-osm-dark' : 'tile-carto-grayscale',
+          className: isDark ? 'tile-osm-dark-m3' : 'tile-osm-light-m3',
           attribution: '&copy; OpenStreetMap contributors',
         },
       ).addTo(map);
@@ -157,13 +176,15 @@ export function BusMap({
     const stopsLayer = stopsLayerRef.current;
     if (!map || !routeLayer || !stopsLayer) return;
 
+    const palette = isDark ? M3_CANVAS.dark : M3_CANVAS.light;
+
     routeLayer.clearLayers();
     stopsLayer.clearLayers();
 
     if (selectedRoute) {
       const colorCfg = SERVICE_COLORS[selectedRoute.serviceType];
       const lineColor = isDark ? colorCfg.darkHex : colorCfg.hex;
-      const haloColor = isDark ? '#0f0f0f' : '#ffffff';
+      const haloColor = palette.surface;
       const stopIds = selectedDirection === 0 ? selectedRoute.stops0 : selectedRoute.stops1;
       const rawShape =
         selectedDirection === 0
@@ -179,7 +200,6 @@ export function BusMap({
 
       if (shape.length >= 2) {
         if (selectedDirection === 1) {
-          // Vuelta: halo monocromo + línea discontinua gruesa
           L.polyline(shape, {
             color: haloColor,
             weight: 8,
@@ -196,7 +216,6 @@ export function BusMap({
             lineJoin: 'round',
           }).addTo(routeLayer);
         } else {
-          // Ida: halo sutil + trazo continuo
           L.polyline(shape, {
             color: haloColor,
             weight: 7,
@@ -234,16 +253,8 @@ export function BusMap({
           (sid === activeExpedition.originStopId || sid === activeExpedition.destinationStopId);
 
         const radius = isSegSelected || isExpEndpoint ? 8 : isTerminal ? 7 : 5;
-        const fill =
-          isSegSelected || isExpEndpoint
-            ? isDark
-              ? '#ffffff'
-              : '#0a0a0a'
-            : isDark
-              ? '#171717'
-              : '#ffffff';
-        const stroke =
-          isSegSelected || isExpEndpoint ? lineColor : isDark ? '#fafafa' : '#0a0a0a';
+        const fill = isSegSelected || isExpEndpoint ? palette.primary : palette.lowest;
+        const stroke = isSegSelected || isExpEndpoint ? lineColor : palette.onSurface;
 
         const marker = L.circleMarker([stop.lat, stop.lng], {
           renderer: canvasRendererRef.current ?? undefined,
@@ -262,7 +273,6 @@ export function BusMap({
         marker.addTo(stopsLayer);
       });
     } else {
-      // Vista por defecto: recorte por viewport y muestreo espacial en Canvas para soportar decenas de miles de paradas
       const bounds = map.getBounds().pad(0.2);
       const zoom = map.getZoom();
 
@@ -284,7 +294,6 @@ export function BusMap({
       const maxMarkers = zoom >= 11 ? 1200 : zoom >= 9 ? 650 : 400;
 
       if (inViewStops.length > maxMarkers) {
-        // Muestreo en rejilla priorizando nodos con más líneas y conservando siempre la parada enfocada
         const cellDeg = zoom >= 11 ? 0.008 : zoom >= 9 ? 0.04 : 0.16;
         const grid = new Map<string, Stop>();
         for (const stop of inViewStops) {
@@ -309,17 +318,15 @@ export function BusMap({
           ? isDark
             ? SERVICE_COLORS[primaryRoute.serviceType].darkHex
             : SERVICE_COLORS[primaryRoute.serviceType].hex
-          : isDark
-            ? '#a3a3a3'
-            : '#525252';
+          : palette.secondary;
 
         const isFocused = highlightedStop?.id === stop.id;
         const marker = L.circleMarker([stop.lat, stop.lng], {
           renderer: canvasRendererRef.current ?? undefined,
           radius: isFocused ? 8 : 5.5,
-          color: isDark ? '#0f0f0f' : '#ffffff',
+          color: palette.surface,
           weight: 2,
-          fillColor: isFocused ? (isDark ? '#ffffff' : '#0a0a0a') : serviceColor,
+          fillColor: isFocused ? palette.primary : serviceColor,
           fillOpacity: 0.95,
         });
         marker.bindTooltip(stop.name, {
@@ -364,10 +371,9 @@ export function BusMap({
     const pos = activeExpedition?.theoreticalPosition;
     if (!pos) return;
 
+    const palette = isDark ? M3_CANVAS.dark : M3_CANVAS.light;
     const colorCfg = SERVICE_COLORS[activeExpedition.route.serviceType];
     const ringColor = isDark ? colorCfg.darkHex : colorCfg.hex;
-    const bg = isDark ? '#ffffff' : '#0a0a0a';
-    const fg = isDark ? '#0a0a0a' : '#ffffff';
 
     const busIcon = L.divIcon({
       className: 'buses-theoretical-bus-marker',
@@ -376,10 +382,10 @@ export function BusMap({
       html: `
         <div style="
           width:36px;height:36px;border-radius:9999px;
-          background:${bg};color:${fg};
+          background:${palette.primary};color:${palette.onPrimary};
           border:3px solid ${ringColor};
           display:flex;align-items:center;justify-content:center;
-          box-shadow:0 6px 18px rgba(0,0,0,0.35);
+          box-shadow:0 6px 18px rgba(0,0,0,0.3);
         ">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>
@@ -404,20 +410,22 @@ export function BusMap({
     userLayer.clearLayers();
     if (!userLocation) return;
 
+    const palette = isDark ? M3_CANVAS.dark : M3_CANVAS.light;
+
     L.circleMarker(userLocation, {
       radius: 14,
-      color: isDark ? '#ffffff' : '#0a0a0a',
+      color: palette.primary,
       weight: 1,
       opacity: 0.35,
-      fillColor: isDark ? '#ffffff' : '#0a0a0a',
-      fillOpacity: 0.12,
+      fillColor: palette.primary,
+      fillOpacity: 0.14,
     }).addTo(userLayer);
 
     L.circleMarker(userLocation, {
       radius: 6,
-      color: isDark ? '#0f0f0f' : '#ffffff',
+      color: palette.surface,
       weight: 2.5,
-      fillColor: isDark ? '#ffffff' : '#0a0a0a',
+      fillColor: palette.primary,
       fillOpacity: 1,
     })
       .bindTooltip('Tu ubicación', {direction: 'top', offset: [0, -8]})
@@ -463,11 +471,14 @@ export function BusMap({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-neutral-100 dark:bg-[#0f0f0f]">
+    <div className="relative h-full w-full overflow-hidden bg-[var(--md-surface)]">
       <div ref={containerRef} className="h-full w-full z-0" aria-label="Mapa de líneas y paradas de autobuses" />
 
-      {/* Leyenda compacta en escritorio (bottom-4 left-4) */}
-      <div className="hidden lg:flex flex-col gap-1.5 absolute bottom-4 left-4 z-[450] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 backdrop-blur-md px-3.5 py-2.5 shadow-sm text-xs text-neutral-700 dark:text-neutral-300">
+      {/* Leyenda compacta M3 en escritorio (bottom-4 left-4) */}
+      <div
+        className="hidden lg:flex flex-col gap-1.5 absolute bottom-4 left-4 z-[450] rounded-[20px] border border-[var(--md-outline-variant)]/50 backdrop-blur-xl px-4 py-2.5 shadow-sm text-xs text-[var(--md-on-surface-variant)]"
+        style={{backgroundColor: 'var(--md-bar-glass)'}}
+      >
         <div className="flex items-center gap-3">
           {(['Directo', 'Supra', 'Normal', 'Nocturno'] as const).map((stype) => (
             <span key={stype} className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -484,14 +495,14 @@ export function BusMap({
             </span>
           ))}
         </div>
-        <div className="flex items-center gap-4 pt-1 border-t border-neutral-200/80 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-4 pt-1.5 border-t border-[var(--md-outline-variant)]/40 text-[11px]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block w-5 h-0.5 bg-neutral-900 dark:bg-neutral-100" aria-hidden="true" />
+            <span className="inline-block w-5 h-0.5 bg-[var(--md-on-surface)] rounded-full" aria-hidden="true" />
             Ida
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block w-5 border-t-2 border-dashed border-neutral-900 dark:border-neutral-100"
+              className="inline-block w-5 border-t-2 border-dashed border-[var(--md-on-surface)]"
               aria-hidden="true"
             />
             Vuelta
@@ -499,13 +510,14 @@ export function BusMap({
         </div>
       </div>
 
-      {/* Controles inferiores derechos en escritorio (Zoom + / - / Centrar) */}
+      {/* Controles circulares M3 inferiores derechos en escritorio */}
       <div className="hidden lg:flex flex-col gap-1.5 absolute bottom-16 right-4 z-[450]">
         <button
           type="button"
           onClick={handleZoomIn}
           aria-label="Acercar mapa"
-          className="h-11 w-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 text-neutral-900 dark:text-neutral-100 shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] transition flex items-center justify-center cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--md-outline-variant)]/50 backdrop-blur-xl text-[var(--md-on-surface)] shadow-sm hover:bg-[var(--md-surface-container-high)] active:scale-[0.97] md-transition flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
+          style={{backgroundColor: 'var(--md-bar-glass)'}}
         >
           <Plus className="h-4 w-4" strokeWidth={2} />
         </button>
@@ -513,7 +525,8 @@ export function BusMap({
           type="button"
           onClick={handleZoomOut}
           aria-label="Alejar mapa"
-          className="h-11 w-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 text-neutral-900 dark:text-neutral-100 shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] transition flex items-center justify-center cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--md-outline-variant)]/50 backdrop-blur-xl text-[var(--md-on-surface)] shadow-sm hover:bg-[var(--md-surface-container-high)] active:scale-[0.97] md-transition flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
+          style={{backgroundColor: 'var(--md-bar-glass)'}}
         >
           <Minus className="h-4 w-4" strokeWidth={2} />
         </button>
@@ -521,7 +534,8 @@ export function BusMap({
           type="button"
           onClick={handleCenter}
           aria-label="Centrar vista"
-          className="h-11 w-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#171717]/95 text-neutral-900 dark:text-neutral-100 shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] transition flex items-center justify-center cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--md-outline-variant)]/50 backdrop-blur-xl text-[var(--md-primary)] shadow-sm hover:bg-[var(--md-primary-container)]/50 active:scale-[0.97] md-transition flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]"
+          style={{backgroundColor: 'var(--md-bar-glass)'}}
         >
           <LocateFixed className="h-4 w-4" strokeWidth={2} />
         </button>

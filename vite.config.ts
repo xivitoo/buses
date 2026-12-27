@@ -6,6 +6,10 @@ import {defineConfig, loadEnv} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 const basePath = process.env.VITE_BASE_PATH || '/';
+const isSubpath = basePath !== '/';
+const navigateFallbackAllowlist = isSubpath
+  ? [/^\/buses(\/|$)/]
+  : [/^\/(?!api\/)/];
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -21,11 +25,32 @@ export default defineConfig(({mode}) => {
     define: {
       'import.meta.env.VITE_CARTODB_API_KEY': JSON.stringify(cartoApiKey),
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/leaflet')) {
+              return 'vendor-leaflet';
+            }
+            if (
+              id.includes('node_modules/react') ||
+              id.includes('node_modules/react-dom')
+            ) {
+              return 'vendor-react';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        filename: 'buses-sw.js',
+        manifestFilename: 'manifest.json',
+        includeManifestIcons: false,
         includeAssets: [
           'favicon-32x32.png',
           'apple-touch-icon.png',
@@ -39,10 +64,10 @@ export default defineConfig(({mode}) => {
           name: 'Buses by XivIoT',
           short_name: 'Buses XivIoT',
           description:
-            'Consulta horarios de autobuses sin conexión, buscador Origen-Destino, mapa monocromo de líneas y posición teórica estimada.',
+            'Consulta horarios de autobuses sin conexión, buscador Origen-Destino, mapa de líneas y posición teórica estimada.',
           lang: 'es-ES',
-          theme_color: '#0a0a0a',
-          background_color: '#0a0a0a',
+          theme_color: '#f4fbf9',
+          background_color: '#0e1514',
           display: 'standalone',
           orientation: 'any',
           start_url: basePath,
@@ -70,9 +95,12 @@ export default defineConfig(({mode}) => {
           ],
         },
         workbox: {
+          cacheId: 'xiviot-buses-v1',
+          inlineWorkboxRuntime: true,
           skipWaiting: true,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
+          navigateFallbackAllowlist,
           globPatterns: ['**/*.{js,css,html,png,svg,woff,woff2}'],
           globIgnores: ['**/data/**'],
           runtimeCaching: [
@@ -80,7 +108,7 @@ export default defineConfig(({mode}) => {
               urlPattern: /\/data\/buses-index\.json$/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'buses-index-cache',
+                cacheName: 'xiviot-buses-index-v1',
                 networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 4,
@@ -95,7 +123,7 @@ export default defineConfig(({mode}) => {
               urlPattern: /\/data\/schedules\/.*\.json$/i,
               handler: 'StaleWhileRevalidate',
               options: {
-                cacheName: 'buses-schedules-lru',
+                cacheName: 'xiviot-buses-schedules-lru-v1',
                 expiration: {
                   maxEntries: 150,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
