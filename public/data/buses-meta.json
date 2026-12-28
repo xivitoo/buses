@@ -1,9 +1,11 @@
 {
-  "version": "sample-2026.12.1",
-  "ficheroId": "sample-932",
-  "upstreamUpdatedAt": "2026-12-10T06:00:00.000Z",
-  "sha256": "sample-initial-seed",
-  "generatedAt": "2026-12-10T06:00:00.000Z",
-  "routesCount": 10,
-  "stopsCount": 33
+  "schemaVersion": 2,
+  "version": "gtfs-2026-12-28-97bfce42",
+  "ficheroId": "1133",
+  "upstreamUpdatedAt": "2026-12-28T02:24:09.026751Z",
+  "sha256": "97bfce421229bf323e6d720e1064898cc0977a4bbbac2e0350085ca551ce7b8b",
+  "generatedAt": "2026-12-28T12:43:48.141Z",
+  "routesCount": 1807,
+  "stopsCount": 11561,
+  "indexSizeBytes": 2741631
 }
